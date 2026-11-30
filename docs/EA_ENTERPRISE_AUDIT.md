@@ -236,6 +236,14 @@ Test: `HardeningEa3Test`. | S-01 (composer), S-02, S-03, S-04, S-05, S-06, S-08,
 The rest are model and relation type-inference gaps (`method.nonObject` 82, `nullsafe.neverNull` 61, `property.nonObject` 53). The baseline holds them, and it shrinks as EA-7 adds model property and relation types.
 
 **C-05 is not a defect:** the `MessagingTest` failure happened while two test runs shared one checkout during the audit. `Storage::fake('safety')` wipes the shared fake-disk folder, so one run deleted the other's file. Five sequential full runs passed. | C-02, C-03, C-05. **C-01 needs the owner:** make "PHP suite (SQLite)", "PHP suite (PostgreSQL 16)", "Static analysis and dependency audit", "JS (tests, build, manifest)", "Signed-in smoke" and "Upgrade rehearsal" required checks on `main` (GitHub → Settings → Branches). C-04 (browser E2E in CI) stays open: the harness needs a seeded server and Chrome; recorded for EA-8 |
+| EA-4 deploy | — | Deployed 2026-11-30 16:15 UTC (run 46459696389; backup and verify OK, 147 tables). Live: `/up` 200, `/login` → SSO, `security.txt` 200 | |
+| EA-5 | this PR | Performance:
+- **P-01:** profile text is checked by the cheap redactor first, so the safeguarding gate runs only when there are contact details to hide. Find-a-tutor went from 112 statements with 5 tutors and 290 with 20 to a flat count; `FindTutorQueryBudgetTest` fails on the old code.
+- **P-04:** tutor discovery is ordered and paged in SQL with a daily rotation (`FairRotation`), instead of loading every tutor.
+- **P-05:** matching's 300-candidate window rotates daily, so every tutor is considered on some day.
+- **P-06:** indexes on all 122 foreign keys that had none, derived from the live schema. After it, 288 of 288 are covered; rollback removes exactly those indexes.
+- **P-08:** `User::hasActiveGuardianLinks()` is memoised per request, replacing 4 identical queries.
+- **P-02/P-03:** preflight now names the SQLite journal mode and transaction mode, and warns when sessions or cache sit on the SQLite file. Changing them is a host `.env` setting. | P-01, P-04, P-05, P-06, P-08; P-02/P-03 made visible. **Needs the owner:** on the host set `DB_JOURNAL_MODE=wal`, `DB_TRANSACTION_MODE=IMMEDIATE`, `SESSION_DRIVER=file`, `CACHE_STORE=file`. Open: P-07 (caching reference data, low), P-09 (ops counts, low) |
 | EA-2/EA-3 deploy | — | Deployed together 2026-11-30 15:40 UTC (run 46452512774; backup 46452196058, verify 46452346366, 147 tables). The deploy workflow always deploys the tip of `main`, and both were already merged. Live: `/up` 200, `/login` → `/sso/login` → InfoDot `/oauth/authorize`, `security.txt` 200, a foreign Host header never reaches the app (the web server answers 301) | |
 
 New finding while checking the deploy log: preflight passes `APP_URL https://tutor.infodot.co.za`, but the booking-readiness line in the same run says "APP_URL is a local address". **F-05 (Low):** a contradictory preflight message, to check in EA-7.

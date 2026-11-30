@@ -48,4 +48,14 @@ class DeliveryReliabilityTest extends TestCase
         $this->artisan('comms:prune')->expectsOutputToContain('2 old in-app notifications')->assertSuccessful();
         $this->assertSame(2, DB::table('notifications')->count());
     }
+
+    public function test_preflight_names_the_sqlite_concurrency_settings_and_shared_drivers(): void
+    {
+        // EA audit P-02/P-03 (the suite runs on an in-memory SQLite database).
+        config(['session.driver' => 'database', 'cache.default' => 'file']);
+
+        $this->artisan('tutor:preflight')
+            ->expectsOutputToContain('Set DB_JOURNAL_MODE=wal and DB_TRANSACTION_MODE=IMMEDIATE')
+            ->expectsOutputToContain('SESSION_DRIVER=database puts them on the SQLite file');
+    }
 }

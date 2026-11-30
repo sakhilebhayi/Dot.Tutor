@@ -65,6 +65,25 @@ class MatchingTest extends TestCase
         return array_map(fn ($r) => $r['tutor']['name'], $result['results']);
     }
 
+    public function test_past_the_candidate_cap_every_tutor_is_considered_on_some_day(): void
+    {
+        // EA audit P-05: the capped candidate window rotates daily instead of always taking the oldest ids.
+        config(['marketplace.matching.max_candidates' => 3]);
+        foreach (range(1, 6) as $i) {
+            $this->tutor("Tutor {$i}");
+        }
+
+        $seen = [];
+        foreach (range(0, 13) as $day) {
+            $this->travelTo(now()->startOfDay()->addDays($day)->setTime(9, 0));
+            $result = $this->match([]);
+            $this->assertLessThanOrEqual(3, count($result['results']));
+            $seen = array_merge($seen, $this->names($result));
+        }
+
+        $this->assertCount(6, array_unique($seen), 'all six tutors were considered within two weeks');
+    }
+
     public function test_the_better_fit_ranks_first_and_every_result_explains_itself(): void
     {
         $this->fakeAcademic();

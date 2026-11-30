@@ -8,6 +8,7 @@ use App\Domain\Marketplace\Enums\VerificationLevel;
 use App\Domain\Marketplace\Services\MatchingService;
 use App\Domain\Marketplace\Services\PrivateFiles;
 use App\Domain\Marketplace\Services\TutorPresenter;
+use App\Domain\Marketplace\Support\FairRotation;
 use App\Domain\Marketplace\Support\LearningNeed;
 use App\Enums\SessionStatus;
 use App\Enums\TutorProfileStatus;
@@ -54,12 +55,10 @@ class DiscoveryController extends Controller
         $perPage = 20;
         $page = (int) ($data['page'] ?? 1);
 
-        // Fair rotation: a daily-seeded order, so no tutor is always first and none is always last.
-        $seed = now()->toDateString();
-        $profiles = $query->get()
-            ->sortBy(fn (TutorProfile $p) => hash('sha256', $seed.'|'.$p->id))
-            ->slice(($page - 1) * $perPage, $perPage)
-            ->values();
+        // Fair rotation: a daily-seeded order, so no tutor is always first and none is always last. Ordered and paged in
+        // SQL (EA audit P-04: the whole approved-tutor table used to be loaded and sorted in PHP). The expression is plain
+        // integer arithmetic, so SQLite and PostgreSQL order the same way.
+        $profiles = FairRotation::apply($query, 'tutor_profiles.id')->forPage($page, $perPage)->get();
 
         return response()->json([
             'data' => $profiles->map(fn (TutorProfile $p) => [

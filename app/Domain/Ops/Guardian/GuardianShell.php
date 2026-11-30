@@ -3,7 +3,6 @@
 namespace App\Domain\Ops\Guardian;
 
 use App\Domain\Academic\Models\LearnerProfile;
-use App\Domain\Safety\Models\GuardianLink;
 use App\Models\User;
 use App\View\ShellNavigation;
 use Illuminate\Support\Facades\Route;
@@ -64,8 +63,7 @@ class GuardianShell
 
     private function isGuardian(User $user): bool
     {
-        return $this->guardian ??= class_exists(GuardianLink::class)
-            && GuardianLink::query()->where('guardian_id', $user->id)->active()->exists();
+        return $this->guardian ??= $user->hasActiveGuardianLinks();
     }
 
     private function isLearner(?User $user): bool

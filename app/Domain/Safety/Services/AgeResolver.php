@@ -134,7 +134,7 @@ class AgeResolver
             return true;
         }
 
-        if (GuardianLink::query()->active()->where('guardian_id', $user->id)->exists()) {
+        if ($user->hasActiveGuardianLinks()) {
             return true;
         }
 

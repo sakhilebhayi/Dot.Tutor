@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Domain\Academic\Models\LearnerProfile;
-use App\Domain\Safety\Models\GuardianLink;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -53,7 +52,7 @@ final class RoleHome
 
     private function isGuardianOnly(User $user): bool
     {
-        if (! class_exists(GuardianLink::class) || ! GuardianLink::query()->where('guardian_id', $user->id)->active()->exists()) {
+        if (! $user->hasActiveGuardianLinks()) {
             return false;
         }
 

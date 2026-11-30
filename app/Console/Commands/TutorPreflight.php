@@ -399,6 +399,27 @@ class TutorPreflight extends Command
 
         if ($driver === 'sqlite') {
             $this->add($production ? self::WARN : self::INFO, 'Database', 'Driver', 'sqlite: one file, one writer at a time. Fine for a launch; the suites also run on PostgreSQL 16, the database to move to before real traffic (docs/R47_OPERATIONS.md, "Running on SQLite").');
+
+            // EA audit P-02/P-03: on SQLite, WAL lets readers run beside the writer and IMMEDIATE avoids upgrade
+            // deadlocks; sessions and cache on the same file make every request compete for the one write lock.
+            $journal = strtolower((string) (DB::selectOne('PRAGMA journal_mode')->journal_mode ?? ''));
+            $mode = strtoupper((string) config('database.connections.sqlite.transaction_mode', 'DEFERRED'));
+            $this->add(
+                $journal === 'wal' && $mode === 'IMMEDIATE' ? self::PASS : ($production ? self::WARN : self::INFO),
+                'Database',
+                'SQLite concurrency',
+                "journal_mode={$journal}, transactions {$mode}".($journal === 'wal' && $mode === 'IMMEDIATE' ? '' : '. Set DB_JOURNAL_MODE=wal and DB_TRANSACTION_MODE=IMMEDIATE in .env, then php artisan config:cache.'),
+            );
+            $shared = array_keys(array_filter([
+                'SESSION_DRIVER' => config('session.driver') === 'database',
+                'CACHE_STORE' => config('cache.default') === 'database',
+            ]));
+            $this->add(
+                $shared === [] ? self::PASS : ($production ? self::WARN : self::INFO),
+                'Database',
+                'Sessions and cache',
+                $shared === [] ? 'not on the SQLite file' : implode(' and ', $shared).'=database puts them on the SQLite file, so every request competes for its one write lock. Use file for both on this host.',
+            );
         } elseif ($driver === 'mysql' || $driver === 'mariadb') {
             $this->add($production ? self::WARN : self::INFO, 'Database', 'Driver', "{$driver}: the suites run on SQLite and PostgreSQL only.");
         } else {
