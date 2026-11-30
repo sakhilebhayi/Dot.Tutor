@@ -45,9 +45,14 @@ class MoneyIntegrityTest extends TestCase
         $this->flushSession();
         $request = $recent ? $this->actingAs($tutor)->withSession(['tutor.signed_in_at' => time()]) : $this->actingAs($tutor);
 
-        return $request->putJson('/api/tutor/money/tutor/payout-account', [
+        $response = $request->putJson('/api/tutor/money/tutor/payout-account', [
             'holder_name' => 'T Tutor', 'account_number' => $number, 'bank_name' => 'First National Bank', 'bank_code' => '250655',
         ]);
+        // Later operator actions in the same test act as a person who has just signed in.
+        $this->flushSession();
+        $this->signedInRecently();
+
+        return $response;
     }
 
     public function test_a_lesson_disputed_during_the_hold_is_not_paid_out(): void

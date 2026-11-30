@@ -20,6 +20,7 @@ class CouponCreditTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->signedInRecently(); // operator actions need a recent sign-in (EA audit S-03)
         $this->setUpPaystack();
         FakeCourse::register();
         config(['money.commission.default_percent' => 20]);

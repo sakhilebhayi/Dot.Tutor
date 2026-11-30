@@ -92,6 +92,17 @@ class EcosystemSsoPostTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_a_post_from_a_sibling_dot_app_without_origin_is_refused(): void
+    {
+        // EA audit S-06: Sec-Fetch-Site "same-site" alone (any *.infodot.co.za app) is no longer enough.
+        $user = User::factory()->create();
+        $token = $this->token($user);
+
+        $this->post('/auth/ecosystem', ['token' => $token], ['Sec-Fetch-Site' => 'same-site'])->assertStatus(303)->assertRedirect('/login');
+        $this->assertGuest();
+        $this->assertSame(1, DB::table('personal_access_tokens')->count(), 'The token is not spent.');
+    }
+
     public function test_a_bad_or_expired_token_lands_on_the_plain_login_page_with_nothing_echoed(): void
     {
         $user = User::factory()->create();

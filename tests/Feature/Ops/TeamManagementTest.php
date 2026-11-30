@@ -14,6 +14,12 @@ class TeamManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->signedInRecently(); // operator actions need a recent sign-in (EA audit S-03)
+    }
+
     private function admin(): User
     {
         $admin = User::factory()->create();

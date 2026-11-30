@@ -4,9 +4,11 @@ namespace Tests\Feature\Money;
 
 use App\Domain\Money\Contracts\BuyerAge;
 use App\Domain\Money\Contracts\EntitlementCheck;
+use App\Domain\Money\Contracts\PurchaseApprovals;
 use App\Domain\Money\Models\CommissionRule;
 use App\Domain\Money\Models\Earning;
 use App\Domain\Money\Models\Order;
+use App\Domain\Money\Seams\AgeBandPurchaseApprovals;
 use App\Domain\Money\Services\Earnings;
 use App\Domain\Money\Services\Orders;
 use App\Models\User;
@@ -24,6 +26,7 @@ class CommissionGuardianBundleTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->signedInRecently(); // operator actions need a recent sign-in (EA audit S-03)
         $this->setUpPaystack();
         FakeCourse::register();
         config(['money.commission.default_percent' => 15]);
@@ -40,7 +43,7 @@ class CommissionGuardianBundleTest extends TestCase
             ->assertJsonPath('commission.amount.amount_minor', 3750)
             ->assertJsonPath('other_charges.0.amount.amount_minor', 200)
             ->assertJsonPath('net.amount_minor', 21050)
-            ->assertJsonPath('net.formatted', "R210.50");
+            ->assertJsonPath('net.formatted', 'R210.50');
     }
 
     public function test_commission_rules_are_versioned_and_category_overrides_win(): void
@@ -169,6 +172,6 @@ class CommissionGuardianBundleTest extends TestCase
     /** Money's default rule (age band only). The integration provider binds the safety-backed rule (D-1400). */
     private function useMoneysOwnApprovalRule(): void
     {
-        $this->app->bind(\App\Domain\Money\Contracts\PurchaseApprovals::class, \App\Domain\Money\Seams\AgeBandPurchaseApprovals::class);
+        $this->app->bind(PurchaseApprovals::class, AgeBandPurchaseApprovals::class);
     }
 }

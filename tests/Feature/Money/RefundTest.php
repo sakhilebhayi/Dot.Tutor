@@ -22,6 +22,7 @@ class RefundTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->signedInRecently(); // operator actions need a recent sign-in (EA audit S-03)
         $this->setUpPaystack();
         config(['money.commission.default_percent' => 15]);
     }

@@ -60,7 +60,9 @@ class EcosystemAuthController extends Controller
             : parse_url((string) $request->headers->get('Referer', ''), PHP_URL_HOST);
 
         if (! is_string($host) || $host === '') {
-            return in_array($request->headers->get('Sec-Fetch-Site'), ['same-origin', 'same-site'], true);
+            // Browsers always send Origin on InfoDot's cross-site POST, so a request with neither header is accepted
+            // only from this app itself, never from a sibling Dot app on the same site (EA audit S-06).
+            return $request->headers->get('Sec-Fetch-Site') === 'same-origin';
         }
 
         $host = strtolower($host);

@@ -4,6 +4,7 @@ use App\Domain\Integration\Support\JsonErrors;
 use App\Http\Middleware\EnsureCompanyEntitled;
 use App\Http\Middleware\EnsurePlatformOperator;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\ThrottlePasswordResetLink;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +22,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'operator' => EnsurePlatformOperator::class,
             'entitled' => EnsureCompanyEntitled::class,
         ]);
+
+        // EA audit S-02: refuse any Host header that is not ours (exact hosts, no subdomain wildcard).
+        $middleware->trustHosts(at: fn (): array => array_map(
+            fn (string $host): string => '^'.preg_quote($host).'$',
+            (array) config('security.trusted_hosts'),
+        ), subdomains: false);
+
+        $middleware->web(append: [ThrottlePasswordResetLink::class]);
 
         // Global, so the health check, error pages, Livewire requests and /csp-report carry the headers too.
         $middleware->append(SecurityHeaders::class);
