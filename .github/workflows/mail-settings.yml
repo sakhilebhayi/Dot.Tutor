@@ -1,0 +1,116 @@
+name: Mail Settings
+
+# One fixed job: copy InfoDot's outgoing-mail (SMTP) settings into Dot.Tutor's host .env, so Tutor sends
+# through the same no-reply@infodot.co.za account. Both apps live on the same host account.
+# - Copies only the MAIL_* connection keys listed below. MAIL_FROM_NAME stays Tutor's own.
+# - Backs up the .env first (.env.bak-mail, mode 600) and never prints a value.
+# - mode=check reports which keys differ and changes nothing. mode=copy writes them and refreshes the config cache.
+# - test=yes then sends one plain test message to the from address itself (no outside recipient).
+# Fixed command on purpose: this workflow must never become a general remote shell.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check (report only) or copy (write the keys)'
+        required: true
+        default: check
+        type: choice
+        options: [check, copy]
+      test:
+        description: 'Send one test email to the from address after copying'
+        required: true
+        default: 'yes'
+        type: choice
+        options: ['yes', 'no']
+
+concurrency:
+  group: tutor-host-env
+  cancel-in-progress: false
+
+jobs:
+  mail:
+    name: Copy InfoDot SMTP settings
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Copy the settings on the host
+        env:
+          MODE: ${{ github.event.inputs.mode }}
+          TEST: ${{ github.event.inputs.test }}
+        run: |
+          case "$MODE" in check|copy) ;; *) echo "::error::mode must be check or copy"; exit 1 ;; esac
+          case "$TEST" in yes|no) ;; *) echo "::error::test must be yes or no"; exit 1 ;; esac
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+              "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" \
+              SITE="${{ secrets.DEPLOY_HOST }}" APP_OVERRIDE="${{ secrets.DEPLOY_PATH }}" MODE="$MODE" TEST="$TEST" \
+              'bash -s' <<'REMOTE'
+          set -euo pipefail
+          one_app() { # docroot -> the single Laravel app under it
+            local a; a="$(find "$1" -maxdepth 2 -name artisan -type f -exec dirname {} \; 2>/dev/null | sort -u)"
+            [ "$(printf '%s\n' "$a" | grep -c .)" = 1 ] || { echo "expected one Laravel app under ${1#$HOME/}, found: ${a:-none}" >&2; return 1; }
+            printf '%s\n' "$a"
+          }
+          TUTOR="${APP_OVERRIDE:-}"; [ -n "$TUTOR" ] || TUTOR="$(one_app "$HOME/$SITE")"
+          D="$HOME/infodot.infodot.co.za"; [ -d "$D" ] || D="$HOME/public_html"
+          INFODOT="$(one_app "$D")"
+          [ -f "$INFODOT/.env" ] || { echo "::error::InfoDot .env not found"; exit 1; }
+          [ -f "$TUTOR/.env" ] || { echo "::error::Tutor .env not found"; exit 1; }
+          [ "$TUTOR" != "$INFODOT" ] || { echo "::error::Tutor and InfoDot resolved to the same folder"; exit 1; }
+          echo "InfoDot app: ${INFODOT#$HOME/}   Tutor app: ${TUTOR#$HOME/}"
+
+          KEYS="MAIL_MAILER MAIL_SCHEME MAIL_HOST MAIL_PORT MAIL_USERNAME MAIL_PASSWORD MAIL_ENCRYPTION MAIL_FROM_ADDRESS MAIL_EHLO_DOMAIN"
+          line() { grep -E "^$1=" "$2" | tail -1 || true; }
+          raw() { line "$1" "$2" | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"; }
+
+          case "$(raw MAIL_MAILER "$INFODOT/.env" | tr 'A-Z' 'a-z')" in
+            smtp|sendmail) ;;
+            *) echo "::error::InfoDot's MAIL_MAILER is '$(raw MAIL_MAILER "$INFODOT/.env")', not smtp: nothing to copy."; exit 1 ;;
+          esac
+
+          echo "== key            infodot  tutor-now  status"
+          for k in $KEYS; do
+            src="$(line "$k" "$INFODOT/.env")"; dst="$(line "$k" "$TUTOR/.env")"
+            s=$([ -n "$src" ] && echo set || echo -); d=$([ -n "$dst" ] && echo set || echo -)
+            if [ "$src" = "$dst" ]; then st=same; elif [ -z "$src" ]; then st="skip (not in InfoDot)"; else st=differs; fi
+            printf '%-16s %-8s %-10s %s\n' "$k" "$s" "$d" "$st"
+          done
+          echo "Tutor mailer now: $(raw MAIL_MAILER "$TUTOR/.env")"
+          [ "$MODE" = copy ] || { echo "mode=check: nothing changed."; exit 0; }
+
+          cd "$TUTOR"
+          cp .env .env.bak-mail; chmod 600 .env.bak-mail
+          n=0
+          for k in $KEYS; do
+            src="$(line "$k" "$INFODOT/.env")"; [ -n "$src" ] || continue
+            { grep -vE "^$k=" .env || true; } > .env.tmp
+            printf '%s\n' "$src" >> .env.tmp
+            mv .env.tmp .env; n=$((n+1))
+          done
+          chmod 600 .env
+          echo "== $n key(s) copied into Tutor .env (previous copy: .env.bak-mail)"
+          echo "Tutor mailer now: $(raw MAIL_MAILER .env)"
+          php artisan config:cache >/dev/null && echo "config cache refreshed"
+
+          [ "$TEST" = yes ] || exit 0
+          echo "== test email (to the from address itself)"
+          php -r '
+            require "vendor/autoload.php";
+            $app = require "bootstrap/app.php";
+            $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+            $to = config("mail.from.address");
+            try {
+              Illuminate\Support\Facades\Mail::raw("Dot.Tutor mail check ".date("c").": SMTP settings copied from InfoDot.", function ($m) use ($to) {
+                $m->to($to)->subject("Dot.Tutor mail check");
+              });
+              echo "sent via ".config("mail.default")." to the from address\n";
+            } catch (Throwable $e) {
+              echo "SEND FAILED: ".get_class($e).": ".substr($e->getMessage(), 0, 300)."\n"; exit(1);
+            }'
+          REMOTE
