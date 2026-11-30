@@ -34,7 +34,7 @@
                 @if ($i % 2 === ($n - 1) % 2)
                     <text class="hm-chart__label" x="{{ $x + $bar / 2 }}" y="{{ $h - 8 }}" text-anchor="middle">{{ $p['label'] }}</text>
                 @endif
-                <rect class="hm-chart__hit" x="{{ $left + $slot * $i }}" y="{{ $top }}" width="{{ $slot }}" height="{{ $h - $top - $bottom }}"
+                <rect role="img" class="hm-chart__hit" x="{{ $left + $slot * $i }}" y="{{ $top }}" width="{{ $slot }}" height="{{ $h - $top - $bottom }}"
                     tabindex="0" data-tip="{{ $p['value'] }} {{ $unit }}, week of {{ $p['label'] }}{{ ($p['current'] ?? false) ? ' (this week, so far)' : '' }}"
                     aria-label="{{ $p['value'] }} {{ $unit }}, week of {{ $p['label'] }}{{ ($p['current'] ?? false) ? ' (this week, so far)' : '' }}" />
             </g>

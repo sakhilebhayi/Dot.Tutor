@@ -10,7 +10,7 @@
             <x-td.notice tone="success" title="Chain intact">All {{ number_format($total) }} entries check out against the hashes before them.</x-td.notice>
         @endif
 
-        <form method="GET" action="{{ route('ops.audit') }}" class="ops-act" role="search">
+        <form method="GET" action="{{ route('ops.audit') }}" class="ops-act" role="search" aria-label="Filter the audit log">
             <x-td.field label="Kind of action" for="f-action" hint="Select an action in the list to see only that kind; the box holds its code."><x-td.input name="action" id="f-action" :value="$filters['action'] ?? ''" hint /></x-td.field>
             <x-td.field label="Done by (account number)" for="f-actor"><x-td.input name="actor_id" id="f-actor" type="number" min="1" :value="$filters['actor_id'] ?? ''" /></x-td.field>
             <x-td.field label="About (record number)" for="f-subject"><x-td.input name="subject_id" id="f-subject" type="number" min="1" :value="$filters['subject_id'] ?? ''" /></x-td.field>

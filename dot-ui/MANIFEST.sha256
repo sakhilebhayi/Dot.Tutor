@@ -60,7 +60,7 @@ d3b75dc260721b1b8763173b26099aa7a81d5a34e185246e2e70431e0e18475d  public/dot-ui/
 c2f864fbadd7f2158fd83f031c637f17e643a374ba0a9cbb5657d7e22b051a81  public/dot-ui/js/dot-theme-boot.min.js
 bf32cc2270b477919311392ebb276db9b5ff1f8e311c57803dc0561107ea471a  public/dot-ui/js/dot-ui-core.min.js
 3954d46f778f68057e970e4e7f5f613439fd18813a2c89a01d6e521a14f880e4  public/dot-ui/js/dot-ui.min.js
-25e6a15c08a7832a3cbdef9822d69092f533bc6affa477b48b2f2ef068e6c1b8  resources/views/components/dot/account-menu.blade.php
+44a78ac7eed1ca58e99b696c12184d2d1d61e5ca72a5d718724c4c2a3a4ee95e  resources/views/components/dot/account-menu.blade.php
 9d49a2a7e3928653a82306a77456338b62e421a11fdc9342f5f6ff97884b96c6  resources/views/components/dot/bell.blade.php
 9a5ed58b0563d8fd476115e4f56d583ced76a25bf068a5d3a44480bbd325db01  resources/views/components/dot/drawer.blade.php
 6b66b0419984f0bdee21b810118cf7db25ca37b8fd913d64d23647da615e0e98  resources/views/components/dot/filter-search.blade.php
