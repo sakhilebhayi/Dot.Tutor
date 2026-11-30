@@ -60,6 +60,20 @@ class Curriculum extends Model
     }
 
     /**
+     * The curriculum and level pickers' one query: active curricula in their sort order, each with its active levels in
+     * position order, plus anything else a caller needs on the levels (the stage, the offerings). It was copied into six
+     * controllers and composers with small differences (EA audit Q-05).
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>|array<string, \Closure>  $levelRelations
+     */
+    public function scopeForPickers(Builder $query, array $levelRelations = []): void
+    {
+        $query->active()->orderBy('sort')->orderBy('name')
+            ->with(['levels' => fn ($levels) => $levels->active()->with($levelRelations)]);
+    }
+
+    /**
      * Curricula a learner in this country can follow: the country's own plus
      * international ones.
      *

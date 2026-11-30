@@ -53,7 +53,7 @@ class FindComposer
             'to_time' => (string) $this->request->query('to_time', ''),
         ];
 
-        $levels = Curriculum::query()->active()->orderBy('sort')->with(['levels' => fn ($q) => $q->active()])->get()
+        $levels = Curriculum::query()->forPickers()->get()
             ->flatMap(fn ($c) => $c->levels->map(fn ($l) => ['value' => $l->id, 'label' => $l->name, 'group' => $c->label(), 'curriculum_id' => $c->id]))
             ->values()->all();
 

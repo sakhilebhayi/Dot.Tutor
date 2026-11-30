@@ -13,7 +13,7 @@ class LearningComposer
 {
     public function compose(View $view): void
     {
-        $curricula = Curriculum::query()->active()->orderBy('sort')->with(['levels' => fn ($q) => $q->active()])->get();
+        $curricula = Curriculum::query()->forPickers()->get();
 
         $view->with([
             'curriculumOptions' => $curricula->mapWithKeys(fn ($c) => [$c->id => $c->label()])->all(),
