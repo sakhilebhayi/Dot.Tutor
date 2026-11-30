@@ -81,4 +81,37 @@ class PastPaperScreenTest extends TestCase
     {
         $this->get('/learning/past-papers')->assertRedirect();
     }
+
+    public function test_open_textbooks_are_listed_for_the_grade_with_licence_and_link(): void
+    {
+        $this->seedPapers();
+        $this->actingAs($this->learner());
+
+        $this->get('/learning/past-papers?grade=8')->assertOk()
+            ->assertSeeText('Free textbooks for Grade 8')
+            ->assertSee('href="https://www.siyavula.com/read/za/mathematics/grade-8"', false)
+            ->assertSee('href="https://www.siyavula.com/read/za/natural-sciences/grade-8"', false)
+            ->assertSeeText('© Siyavula Education, CC BY 3.0.')
+            ->assertSeeText('No Grade 8 papers yet');
+
+        $this->get('/learning/past-papers?grade=12&subject=Physical+Sciences')->assertOk()
+            ->assertSee('https://www.siyavula.com/read/za/physical-sciences/grade-12', false)
+            ->assertDontSee('https://www.siyavula.com/read/za/mathematics/grade-12', false);
+
+        $this->get('/learning/past-papers')->assertOk()->assertDontSeeText('Free textbooks');
+        $this->get('/learning/past-papers?grade=3')->assertOk()->assertDontSeeText('Free textbooks');
+    }
+
+    public function test_textbook_list_only_links_checked_open_licence_pages(): void
+    {
+        $books = require app_path('Domain/Learning/Data/open_textbooks.php');
+
+        $this->assertNotEmpty($books);
+        foreach ($books as $book) {
+            $this->assertStringStartsWith('https://www.siyavula.com/read/za/', $book['url']);
+            $this->assertSame('CC BY 3.0', $book['licence']);
+            $this->assertStringNotContainsString('computer', $book['url']);
+            $this->assertStringNotContainsString('information-technology', $book['url']);
+        }
+    }
 }

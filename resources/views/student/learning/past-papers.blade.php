@@ -49,6 +49,21 @@
 
     <div class="st-cols">
         <div class="st-stack">
+            @if ($textbooks !== [])
+                <section class="td-panel" aria-labelledby="pp-books-title">
+                    <div class="td-panel__head"><h2 class="td-panel__title" id="pp-books-title">Free textbooks for Grade {{ $currentGrade }}</h2></div>
+                    <ul class="st-list">
+                        @foreach ($textbooks as $book)
+                            <li class="st-row">
+                                <div>
+                                    <p class="st-row__title"><a href="{{ $book['url'] }}" target="_blank" rel="noopener noreferrer external" class="pp-book">{{ $book['title'] }}<x-td.icon name="external-link" /><span class="td-sr"> (opens siyavula.com in a new tab)</span></a></p>
+                                    <p class="st-row__meta">© {{ $book['publisher'] }}, <a href="{{ $book['licence_url'] }}" target="_blank" rel="noopener noreferrer license">{{ $book['licence'] }}</a>. Read online at siyavula.com.</p>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
             <section class="td-panel pp-results" aria-labelledby="pp-results-title">
                 <div class="td-panel__head">
                     <h2 class="td-panel__title" id="pp-results-title">

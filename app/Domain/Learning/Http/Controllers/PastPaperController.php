@@ -59,7 +59,26 @@ class PastPaperController extends LearningController
             'paperLanguages' => (clone $active)->distinct()->pluck('languages')
                 ->flatMap(fn ($codes) => array_filter(explode(',', (string) $codes)))->unique()->sort()->values()->all(),
             'totalPapers' => (clone $active)->distinct()->count('paper_key'),
+            'textbooks' => $this->textbooks($filters),
         ]);
+    }
+
+    /**
+     * Openly licensed textbooks for the chosen grade (and subject), linked on the publisher's site.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return list<array<string, mixed>>
+     */
+    private function textbooks(array $filters): array
+    {
+        if (blank($filters['grade'] ?? null)) {
+            return [];
+        }
+
+        return collect(require app_path('Domain/Learning/Data/open_textbooks.php'))
+            ->where('grade', (int) $filters['grade'])
+            ->when(filled($filters['subject'] ?? null), fn (Collection $books) => $books->where('subject', $filters['subject']))
+            ->sortBy('subject')->values()->all();
     }
 
     /**

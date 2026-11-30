@@ -309,4 +309,12 @@
         flex: none;
         margin-top: 0.1em;
     }
+
+    .st-row__title a.pp-book {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--td-space-2);
+        min-height: var(--td-control-h);
+        color: var(--td-primary);
+    }
 }
