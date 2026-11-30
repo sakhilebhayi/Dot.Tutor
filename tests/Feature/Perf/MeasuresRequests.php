@@ -45,11 +45,19 @@ trait MeasuresRequests
         $token = Str::random(40);
         DB::table('sessions')->insert([
             'id' => $id, 'user_id' => $user->id, 'ip_address' => '127.0.0.1', 'user_agent' => 'Symfony',
-            'payload' => base64_encode(json_encode(['_token' => $token, 'login_web_'.sha1(SessionGuard::class) => $user->id, '_flash' => ['old' => [], 'new' => []]])),
+            'payload' => base64_encode($this->sessionPayload(['_token' => $token, 'login_web_'.sha1(SessionGuard::class) => $user->id, '_flash' => ['old' => [], 'new' => []]])),
             'last_activity' => now()->getTimestamp(),
         ]);
 
         return [$id, $token];
+    }
+
+    /** The session row as the store writes it: JSON, encrypted when `session.encrypt` is on (EA audit S-08). */
+    private function sessionPayload(array $data): string
+    {
+        $json = (string) json_encode($data);
+
+        return config('session.encrypt') ? app('encrypter')->encrypt($json) : $json;
     }
 
     protected function asBrowser(array $session, array $headers = []): static

@@ -20,6 +20,12 @@ class CourseCreatorJourneyTest extends TestCase
     use BuildsJourneys;
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->signedInRecently(); // operator actions need a recent sign-in (EA audit S-03)
+    }
+
     public function test_the_course_creator_journey(): void
     {
         $this->setUpWorld();

@@ -47,7 +47,7 @@ return [
     |
     */
 
-    'encrypt' => env('SESSION_ENCRYPT', false),
+    'encrypt' => env('SESSION_ENCRYPT', true), // EA audit S-08: the session holds the InfoDot id_token
 
     /*
     |--------------------------------------------------------------------------

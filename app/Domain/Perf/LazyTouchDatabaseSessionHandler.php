@@ -2,13 +2,14 @@
 
 namespace App\Domain\Perf;
 
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Session\DatabaseSessionHandler;
 
 /**
  * Laravel's database session handler rewrites the session row on every request, even when nothing in it changed,
  * only to move last_activity. A classroom polling every 2 s would cost thirty writes a minute per person for nothing (R-47 D-1608; the same handler as Dot.Ehail R-46 D-1506).
  *
- * This handler skips the write when the stored payload, user, IP and user agent are unchanged and the row's
+ * This handler skips the write when the stored payload (compared decrypted when sessions are encrypted), user, IP and user agent are unchanged and the row's
  * last_activity is younger than the touch window (default 60 s). Expiry still works: the session lifetime is
  * minutes (SESSION_LIFETIME, 120), so a last_activity at most a minute old changes nothing for a person.
  * Any change to the session (login, CSRF token rotation, flash data, a different device) is written at once.
@@ -66,7 +67,7 @@ class LazyTouchDatabaseSessionHandler extends DatabaseSessionHandler
     {
         $row = $this->row;
 
-        if (! isset($row->payload, $row->last_activity) || $row->payload !== base64_encode($data)) {
+        if (! isset($row->payload, $row->last_activity) || ! $this->samePayload((string) $row->payload, $data)) {
             return false;
         }
 
@@ -79,5 +80,28 @@ class LazyTouchDatabaseSessionHandler extends DatabaseSessionHandler
         return (string) ($payload['user_id'] ?? '') === (string) ($row->user_id ?? '')
             && (string) ($payload['ip_address'] ?? '') === (string) ($row->ip_address ?? '')
             && (string) ($payload['user_agent'] ?? '') === (string) ($row->user_agent ?? '');
+    }
+
+    /**
+     * Encrypted sessions (EA audit S-08) get a fresh ciphertext on every save, so the stored and new payloads are
+     * compared after decryption; otherwise every poll would rewrite the row again.
+     */
+    private function samePayload(string $stored, string $data): bool
+    {
+        if ($stored === base64_encode($data)) {
+            return true;
+        }
+
+        if (! $this->container?->make('config')->get('session.encrypt')) {
+            return false;
+        }
+
+        try {
+            $encrypter = $this->container->make('encrypter');
+
+            return $encrypter->decrypt(base64_decode($stored)) === $encrypter->decrypt($data);
+        } catch (DecryptException) {
+            return false;
+        }
     }
 }

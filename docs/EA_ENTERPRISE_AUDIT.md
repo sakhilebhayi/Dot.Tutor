@@ -213,4 +213,20 @@ While they are paused, those records stay open indefinitely. EA-1 can add them t
 | EA-1 | #44 | Merged and deployed 2026-11-30 (run 46430722367, after backup 46430503209 plus verify 46430601157). Host log at 14:48 shows `comms:deliver` running | EA-C1 |
 | EA-2 | this PR | Mail safety. Markdown escaped in the notification mail template and in guardian mail lines. Guardian approval, invitation, guardian-added and payout-account mails are queued after commit. SMTP timeout 15 s (`MAIL_TIMEOUT`). Failed deliveries are written to the error log and show in `tutor:preflight`. `comms:prune` deletes read in-app notifications after the retention period and unread ones after twice it. Guardian invitations name the learner by first name only. Tests: `CommsMailRenderingTest`, `GuardianMailAfterCommitTest`, `DeliveryReliabilityTest` | E-02, E-03, E-04 (except the SSO claim code, kept synchronous because the person is waiting for it on screen and no transaction is open), E-05 (log and preflight; a person is alerted only once EA-8 wires alerts), E-06, E-09, E-10. Still open: E-07, E-08 |
 
+| EA-3 | this PR | Security hardening:
+- **S-01:** `composer update` for laravel/framework 13.44 and symfony 8.2; `composer audit` is clean. npm audit fix leaves 2 moderate build-only advisories, which need a breaking `--force`; they move to the EA-4 dependency gate.
+- **S-02:** trusted hosts, i.e. the `APP_URL` host plus `TRUSTED_HOSTS`. The live `APP_URL` was checked first: `https://tutor.infodot.co.za`.
+- **S-03:** `tutor.recent-auth:operator` (a sign-in within 30 min) on 24 operator writes: money API and screens (refund, release, credits, payouts, batches, commission, coupons, gifts, disputes), ops-team roles, restrict, age, guardian-link revoke.
+- **S-04:** forgot-password gives the same reply for unknown and known addresses, plus a per-address throttle of 6 a minute.
+- **S-05:** per-address login cap of 20 a minute.
+- **S-06:** no `same-site` fallback on `/auth/ecosystem`.
+- **S-08:** sessions encrypted by default. The lazy-touch session handler compares decrypted payloads, so polls still write at most once a minute (the perf budget tests pass).
+- **O-05:** `/.well-known/security.txt`.
+
+Test: `HardeningEa3Test`. | S-01 (composer), S-02, S-03, S-04, S-05, S-06, S-08, O-05. Open: S-07 (2 moderate), S-09 (accepted trade-off) |
+
+New finding while checking the deploy log: preflight passes `APP_URL https://tutor.infodot.co.za`, but the booking-readiness line in the same run says "APP_URL is a local address". **F-05 (Low):** a contradictory preflight message, to check in EA-7.
+
+Deploy note for EA-3: turning on session encryption makes existing session rows unreadable, so everyone signed in is asked to sign in again once (through InfoDot, one click).
+
 Note: `comms:prune` is not in the essential list, so under essential-only mode the retention runs only when the owner lifts the pause or runs it by hand.

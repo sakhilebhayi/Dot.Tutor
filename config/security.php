@@ -20,7 +20,23 @@ return [
     'reauth_minutes' => (int) env('SECURITY_REAUTH_MINUTES', 15),
 
     /*
+    | Minutes a sign-in counts as recent for operator money and role actions: refunds, credits, payouts, commission,
+    | coupons, gifts, disputes, ops-team roles and restricting users (EA audit S-03). Operators sign in through InfoDot.
+    */
+    'operator_reauth_minutes' => (int) env('SECURITY_OPERATOR_REAUTH_MINUTES', 30),
+
+    /*
     | Hours a changed payout bank account waits before payouts go to it; the tutor is emailed at once (S-13).
     */
     'payout_account_hold_hours' => (int) env('SECURITY_PAYOUT_ACCOUNT_HOLD_HOURS', 72),
+
+    /*
+    | Hosts this app answers to (EA audit S-02). Any other Host header is refused with 400, so reset links and other
+    | absolute URLs can never be built for a host an attacker chose. The APP_URL host is always trusted; add aliases
+    | (comma separated) in TRUSTED_HOSTS. Not applied in local or testing environments (Laravel's TrustHosts).
+    */
+    'trusted_hosts' => array_values(array_unique(array_filter(array_map('trim', array_merge(
+        [(string) parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)],
+        explode(',', (string) env('TRUSTED_HOSTS', '')),
+    ))))),
 ];

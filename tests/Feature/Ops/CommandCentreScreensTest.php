@@ -32,6 +32,12 @@ use Tests\TestCase;
  */
 class CommandCentreScreensTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->signedInRecently(); // operator actions need a recent sign-in (EA audit S-03)
+    }
+
     use BuildsCommunity, BuildsMoney {
         BuildsCommunity::makeUser insteadof BuildsMoney;
         BuildsCommunity::makeSubject insteadof BuildsMoney;
