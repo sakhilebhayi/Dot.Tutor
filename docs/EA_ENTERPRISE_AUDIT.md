@@ -315,9 +315,9 @@ Scored by four independent auditors on `main` at `e80d5c7`, using the brief's we
 - U-1: show "from" or the package price when find-a-tutor lists a lower per-hour price than the storefront.
 - U-3, U-4, U-7, U-9 to U-11: young-home layout at 1440, young-step clutter (search hint, apps grid), empty-state hierarchy, a booking summary on phones, the shelf glyph, guardian spacing.
 - N-02: shrink the PHPStan baseline by adding model property and relation types.
-- N-03: remaining repeated per-request lookups (`tutor_profiles` exists ×3, `learner_profiles`).
-- N-05, N-06 (code quality): bound tutor material and course lists; one sales-aggregation query.
-- P-07, P-09: cache past-paper facets and reference data; group the `/ops` counts.
+- ~~N-03~~ `User::hasTutorProfile()` is memoised per request: the shell header, role home and search ask once. (`learner_profiles` repeats remain on a learner's first visit only.)
+- ~~N-05, N-06~~: the tutor's uploads are paginated (50); the course list stays whole by design (the bundle form needs every published course). `OrderLine::salesFor()` is the one sales query.
+- ~~P-07, P-09~~: past-paper filter lists are cached per grade under a version the indexer bumps. The `/ops` overview figures are grouped: tutor statuses, resources, room posts and paid-line figures, one query each instead of one per figure.
 - S-09 / HSTS: `includeSubDomains` and dropping `'unsafe-inline'` styles need fleet-wide agreement.
 - Dependabot opened 16 update PRs (#48–#63), including Livewire 3 → 4. None is merged; each needs review, and the Livewire major needs its own migration.
 

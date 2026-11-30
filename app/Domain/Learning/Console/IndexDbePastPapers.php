@@ -8,6 +8,7 @@ use App\Domain\Learning\Library\PastPaperCatalogue;
 use App\Domain\Learning\Library\PoliteFetcher;
 use App\Domain\Learning\Models\PastPaper;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
@@ -88,6 +89,11 @@ class IndexDbePastPapers extends Command
             $totals['retired'] += $retired;
             $this->line(sprintf('  %-55s %4d files (%d new, %d refreshed, %d skipped, %d retired)',
                 $sitting['label'], count($entries), $new, $refreshed, $skipped, $retired));
+        }
+
+        if (! $dryRun) {
+            Cache::add(PastPaper::CACHE_VERSION_KEY, 0);
+            Cache::increment(PastPaper::CACHE_VERSION_KEY);
         }
 
         $this->info(sprintf('%s: %d new, %d refreshed, %d skipped, %d retired, %d pages failed, %d live requests.',

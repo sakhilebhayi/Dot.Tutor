@@ -84,7 +84,7 @@ final class TutorSearch
         if ($user->hasActiveGuardianLinks()) {
             $scopes[] = 'guardian';
         }
-        if ($user->tutorProfile()->exists()) {
+        if ($user->hasTutorProfile()) {
             $scopes[] = 'teach';
         }
         if ($this->ops->isOperator($user)) {

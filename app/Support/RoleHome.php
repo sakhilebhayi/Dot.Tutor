@@ -39,7 +39,7 @@ final class RoleHome
         if ($user->is_platform_operator) {
             $names[] = 'ops.home';
         }
-        if ($user->tutorProfile()->exists()) {
+        if ($user->hasTutorProfile()) {
             $names[] = 'teach.home';
         }
         if ($this->isGuardianOnly($user)) {

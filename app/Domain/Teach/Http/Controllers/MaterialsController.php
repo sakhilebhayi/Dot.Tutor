@@ -39,10 +39,8 @@ class MaterialsController extends Controller
     {
         $profile = TutorContext::profile($request);
         $user = $request->user();
-        $resources = LibraryResource::query()->where('owner_id', $user->id)->latest('id')->get();
-        $sales = OrderLine::query()->where('seller_id', $user->id)->where('purchasable_type', 'resource')
-            ->whereHas('order', fn ($q) => $q->whereIn('status', ['paid', 'partially_refunded']))
-            ->selectRaw('purchasable_id, count(*) as n, sum(seller_net_minor) as net')->groupBy('purchasable_id')->get()->keyBy('purchasable_id');
+        $resources = LibraryResource::query()->where('owner_id', $user->id)->latest('id')->paginate(50)->withQueryString(); // EA-9 N-05: bounded
+        $sales = OrderLine::salesFor($user->id, 'resource');
 
         return view('teach.materials', [
             'profile' => $profile,

@@ -55,14 +55,18 @@ class Overview
             ->whereNotIn('status', [SessionStatus::Cancelled->value])->distinct()->pluck('student_id');
         $enrolled = DB::table('learning_enrolments')->where('updated_at', '>=', $since)->distinct()->pluck('user_id');
 
+        // EA-9 P-09: one grouped count instead of one query per status.
+        $tutorStatus = DB::table('tutor_profiles')->whereIn('status', ['approved', 'pending'])
+            ->selectRaw('status, COUNT(*) AS n')->groupBy('status')->pluck('n', 'status');
+
         return [
             'learners_active' => $bookers->merge($enrolled)->unique()->count(),
-            'tutors_approved' => DB::table('tutor_profiles')->where('status', 'approved')->count(),
+            'tutors_approved' => (int) ($tutorStatus['approved'] ?? 0),
             'tutors_active' => DB::table('tutor_sessions')->join('tutor_profiles', 'tutor_profiles.id', '=', 'tutor_sessions.tutor_profile_id')
                 ->where('tutor_sessions.starts_at', '>=', $since)
                 ->whereIn('tutor_sessions.status', [SessionStatus::Confirmed->value, SessionStatus::InProgress->value, SessionStatus::Completed->value])
                 ->distinct()->count('tutor_profiles.id'),
-            'tutors_pending' => DB::table('tutor_profiles')->where('status', 'pending')->count(),
+            'tutors_pending' => (int) ($tutorStatus['pending'] ?? 0),
             'guardians_linked' => DB::table('safety_guardian_links')->where('status', 'active')->distinct()->count('guardian_id'),
         ];
     }
@@ -119,15 +123,22 @@ class Overview
     /** @return array<string, int|null> */
     private function learning(CarbonImmutable $since): array
     {
+        // EA-9 P-09: conditional sums, one query per table instead of one per figure.
+        $resources = DB::table('learning_resources')
+            ->selectRaw("SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END) AS published, SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) AS added", [$since])
+            ->first();
+        $posts = DB::table('community_posts')->where('created_at', '>=', $since)->whereIn('kind', ['question', 'answer'])
+            ->selectRaw('kind, COUNT(*) AS n')->groupBy('kind')->pluck('n', 'kind');
+
         return [
             'courses_published' => DB::table('learning_courses')->where('status', 'published')->count(),
             'enrolments' => DB::table('learning_enrolments')->where('created_at', '>=', $since)->count(),
-            'resources_published' => DB::table('learning_resources')->where('status', 'published')->count(),
-            'resources_added' => DB::table('learning_resources')->where('created_at', '>=', $since)->count(),
+            'resources_published' => (int) ($resources->published ?? 0),
+            'resources_added' => (int) ($resources->added ?? 0),
             'recommendations' => DB::table('learning_resource_recommendations')->where('created_at', '>=', $since)->count(),
             'attempts' => DB::table('learning_attempts')->whereNotNull('submitted_at')->where('submitted_at', '>=', $since)->count(),
-            'room_questions' => DB::table('community_posts')->where('kind', 'question')->where('created_at', '>=', $since)->count(),
-            'room_answers' => DB::table('community_posts')->where('kind', 'answer')->where('created_at', '>=', $since)->count(),
+            'room_questions' => (int) ($posts['question'] ?? 0),
+            'room_answers' => (int) ($posts['answer'] ?? 0),
         ];
     }
 
@@ -238,13 +249,21 @@ class Overview
         $ledger = fn (string $account) => (int) DB::table('money_ledger_entries')->where('account', $account)->where('created_at', '>=', $since)
             ->sum(DB::raw('credit_minor - debit_minor'));
 
+        // EA-9 P-09: the paid-line figures in one pass.
+        $lines = (clone $paidLines)->selectRaw(
+            'COALESCE(SUM(money_order_lines.cash_minor), 0) AS cash, '
+            ."SUM(CASE WHEN money_order_lines.purchasable_type IN ('course', 'course_bundle') THEN 1 ELSE 0 END) AS course_n, "
+            ."COALESCE(SUM(CASE WHEN money_order_lines.purchasable_type IN ('course', 'course_bundle') THEN money_order_lines.cash_minor ELSE 0 END), 0) AS course_cash, "
+            ."SUM(CASE WHEN money_order_lines.purchasable_type = 'resource' THEN 1 ELSE 0 END) AS resource_n"
+        )->first();
+
         return [
             'currency' => Money::defaultCurrency(),
             'paid_orders' => (int) DB::table('money_orders')->whereNotNull('paid_at')->where('paid_at', '>=', $since)->count(),
-            'cash_minor' => (int) (clone $paidLines)->sum('money_order_lines.cash_minor'),
-            'course_sales' => (int) (clone $paidLines)->whereIn('money_order_lines.purchasable_type', ['course', 'course_bundle'])->count(),
-            'course_sales_minor' => (int) (clone $paidLines)->whereIn('money_order_lines.purchasable_type', ['course', 'course_bundle'])->sum('money_order_lines.cash_minor'),
-            'resource_sales' => (int) (clone $paidLines)->where('money_order_lines.purchasable_type', 'resource')->count(),
+            'cash_minor' => (int) ($lines->cash ?? 0),
+            'course_sales' => (int) ($lines->course_n ?? 0),
+            'course_sales_minor' => (int) ($lines->course_cash ?? 0),
+            'resource_sales' => (int) ($lines->resource_n ?? 0),
             'commission_minor' => $ledger('platform_commission'),
             'refunds_minor' => (int) DB::table('money_refunds')->where('status', 'processed')->where('processed_at', '>=', $since)->sum('amount_minor'),
             'tutor_earnings_minor' => (int) DB::table('money_earnings')->where('created_at', '>=', $since)->sum('net_minor'),

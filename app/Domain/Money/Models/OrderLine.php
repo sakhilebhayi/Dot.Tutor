@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
 
 /**
  * One purchasable in an order with its frozen economics: price, who funded which discount, credit used,
@@ -57,5 +58,18 @@ class OrderLine extends Model
     public function refundableMinor(): int
     {
         return max(0, $this->cash_minor - $this->refunded_minor);
+    }
+
+    /**
+     * Paid sales per item of one seller's items of one kind (`resource`, `course`): count and net, keyed by the item's
+     * id. One query, shared by the tutor's materials and courses screens (EA-9 N-06).
+     *
+     * @return Collection<int, self>
+     */
+    public static function salesFor(int $sellerId, string $purchasableType): Collection
+    {
+        return self::query()->where('seller_id', $sellerId)->where('purchasable_type', $purchasableType)
+            ->whereHas('order', fn ($q) => $q->whereIn('status', ['paid', 'partially_refunded']))
+            ->selectRaw('purchasable_id, count(*) as n, sum(seller_net_minor) as net')->groupBy('purchasable_id')->get()->keyBy('purchasable_id');
     }
 }
