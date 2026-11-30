@@ -24,7 +24,7 @@ class TutorProfileController extends Controller
      */
     public function edit(Request $request): RedirectResponse
     {
-        $request->session()->reflash();
+        session()->reflash();
 
         return redirect()->route('teach.profile');
     }
