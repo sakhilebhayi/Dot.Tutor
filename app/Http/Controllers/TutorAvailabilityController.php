@@ -20,7 +20,7 @@ class TutorAvailabilityController extends Controller
      */
     public function index(Request $request): RedirectResponse
     {
-        $request->session()->reflash();
+        session()->reflash();
 
         return $request->user()->tutorProfile()->exists()
             ? redirect()->route('teach.calendar')
