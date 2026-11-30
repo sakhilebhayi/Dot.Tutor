@@ -81,7 +81,7 @@ final class TutorSearch
     public function scopesFor(User $user): array
     {
         $scopes = ['learn'];
-        if (class_exists(GuardianLink::class) && GuardianLink::query()->where('guardian_id', $user->id)->active()->exists()) {
+        if ($user->hasActiveGuardianLinks()) {
             $scopes[] = 'guardian';
         }
         if ($user->tutorProfile()->exists()) {

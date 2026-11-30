@@ -129,6 +129,28 @@ class ReviewsAndApiTest extends TestCase
         $this->assertNotContains('Pending', array_column($response->json('data'), 'name'));
     }
 
+    public function test_discovery_pages_in_sql_cover_every_tutor_once_and_rotate_daily(): void
+    {
+        // EA audit P-04: ordered and paged in SQL instead of loading every approved tutor.
+        $subject = $this->makeSubject();
+        foreach (range(1, 45) as $i) {
+            $this->makeTutor([], $subject, $this->makeUser("Tutor {$i}"));
+        }
+        $viewer = $this->makeUser();
+        $ids = fn () => collect([1, 2, 3])->flatMap(fn (int $page) => array_column(
+            $this->actingAs($viewer)->getJson("/api/tutor/tutors?subject_id={$subject->id}&page={$page}")->assertOk()->json('data'), 'id'))->all();
+
+        $today = $ids();
+        $this->assertCount(45, $today);
+        $this->assertCount(45, array_unique($today), 'no tutor appears on two pages');
+        $this->assertSame($today, $ids(), 'the order is stable within a day');
+
+        $this->travel(1)->days();
+        $tomorrow = $ids();
+        $this->assertEqualsCanonicalizing($today, $tomorrow);
+        $this->assertNotSame($today, $tomorrow, 'the order rotates from day to day');
+    }
+
     public function test_the_storefront_has_what_a_learner_needs_to_decide(): void
     {
         [$tutor, $subject, $offering] = $this->bookableTutor(['type' => 'exam_prep', 'title' => 'Matric exam prep', 'price_minor' => 45000, 'duration_minutes' => 90]);

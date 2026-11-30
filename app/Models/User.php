@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Domain\Safety\Models\GuardianLink;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -70,6 +71,16 @@ class User extends Authenticatable
             .' text-anchor="middle" fill="#1d3a2f">'.e($initials ?: '?').'</text></svg>';
 
         return 'data:image/svg+xml;base64,'.base64_encode($svg);
+    }
+
+    /**
+     * Whether this person is an active guardian of at least one learner. Asked by the shell, search, role home and age
+     * resolver on the same page, so it is read once per user per request (EA audit P-08: four identical queries).
+     */
+    public function hasActiveGuardianLinks(): bool
+    {
+        return once(fn (): bool => class_exists(GuardianLink::class)
+            && GuardianLink::query()->where('guardian_id', $this->id)->active()->exists());
     }
 
     /** @return HasOne<TutorProfile, $this> */

@@ -10,6 +10,7 @@ use App\Domain\Marketplace\Enums\QualificationStatus;
 use App\Domain\Marketplace\Enums\ReviewStatus;
 use App\Domain\Marketplace\Enums\SeatStatus;
 use App\Domain\Marketplace\Models\TutorOffering;
+use App\Domain\Marketplace\Support\FairRotation;
 use App\Domain\Marketplace\Support\LearningNeed;
 use App\Domain\Marketplace\Support\MinorUnits;
 use App\Enums\SessionStatus;
@@ -70,7 +71,9 @@ class MatchingService
             ->where('status', TutorProfileStatus::Approved->value)
             ->whereHas('subjects', fn ($q) => $q->where('subjects.id', $need->subjectId)->where('subjects.is_active', true))
             ->when($learner, fn ($q) => $q->where(fn ($w) => $w->whereNull('user_id')->orWhere('user_id', '!=', $learner->id)))
-            ->orderBy('id')
+            // A daily rotation, not the oldest ids: past max_candidates tutors in a subject, newer tutors were never
+            // considered (EA audit P-05). Scoring then ranks the candidates as before.
+            ->tap(fn ($q) => FairRotation::apply($q, 'tutor_profiles.id'))
             ->limit((int) config('marketplace.matching.max_candidates'))
             ->get();
 
