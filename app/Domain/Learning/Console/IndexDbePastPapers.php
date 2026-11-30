@@ -25,18 +25,30 @@ class IndexDbePastPapers extends Command
 
     public function handle(DbePaperParser $parser, PastPaperCatalogue $catalogue, PoliteFetcher $fetcher): int
     {
-        $indexUrl = (string) config('learning.past_papers.dbe_index_url');
+        $indexUrls = array_values(array_filter([
+            (string) config('learning.past_papers.dbe_index_url'),
+            (string) config('learning.past_papers.dbe_grades_1_9_index_url'),
+        ]));
         $useCache = ! $this->option('fresh');
         $dryRun = (bool) $this->option('dry-run');
         $only = array_map('mb_strtolower', (array) $this->option('only'));
 
-        try {
-            $sittings = $parser->sittings($fetcher->get($indexUrl, $useCache), $indexUrl);
-        } catch (Throwable $e) {
-            $this->error('Could not read the index page: '.$e->getMessage());
+        $sittings = [];
+        $indexesRead = 0;
+        foreach ($indexUrls as $indexUrl) {
+            try {
+                $sittings = array_merge($sittings, $parser->sittings($fetcher->get($indexUrl, $useCache), $indexUrl));
+                $indexesRead++;
+            } catch (Throwable $e) {
+                $this->warn('Could not read the index page '.$indexUrl.': '.$e->getMessage());
+            }
+        }
+        if ($indexesRead === 0) {
+            $this->error('Could not read any index page.');
 
             return self::FAILURE;
         }
+        $sittings = collect($sittings)->unique('url')->values()->all();
 
         $sittings = array_values(array_filter($sittings, function (array $sitting) use ($catalogue, $only) {
             try {

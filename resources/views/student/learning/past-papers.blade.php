@@ -17,7 +17,7 @@
 @endphp
 <x-student.shell title="Past exam papers">
     <x-td.page-head title="Past exam papers"
-        lede="Department of Basic Education question papers and memos, sorted by grade, subject and sitting. Each file opens on education.gov.za, where the department publishes it." />
+        lede="Department of Basic Education question papers and memos from Grade 1 to Grade 12, sorted by grade, subject and sitting. Each file opens on education.gov.za, where the department publishes it." />
 
     <nav class="pp-shelf" aria-label="Grades">
         <a href="{{ route('learning.past-papers.index', $keep(['grade' => null, 'subject' => null])) }}" class="pp-shelf__all" @if ($currentGrade === null) aria-current="page" @endif>
@@ -74,7 +74,7 @@
                 @if ($papers->isEmpty())
                     @if ($currentGrade !== null && $currentGrade <= 9 && ! $filtered)
                         <x-td.state kind="empty" title="No Grade {{ $currentGrade }} papers yet">
-                            The department publishes national papers for Grades 10 to 12. Papers for the earlier grades will appear here once a publisher that allows linking to them has been added.
+                            The department's site has no national papers for this grade that Dot.Tutor links to yet. Its national assessments (2012 to 2015) and diagnostic tests cover the lower grades, and its exam papers Grades 10 to 12.
                         </x-td.state>
                     @elseif ($totalPapers === 0)
                         <x-td.state kind="empty" title="The catalogue is being filled">

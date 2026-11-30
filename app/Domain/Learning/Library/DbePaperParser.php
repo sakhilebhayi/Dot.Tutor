@@ -45,7 +45,7 @@ class DbePaperParser
     /**
      * The sittings linked from an index page.
      *
-     * @return list<array{url: string, label: string, year: ?int, session: string, grade: int}>
+     * @return list<array{url: string, label: string, year: ?int, session: string, grade: ?int}>
      */
     public function sittings(string $html, string $baseUrl): array
     {
@@ -56,7 +56,11 @@ class DbePaperParser
             if (! preg_match('/\b(19|20)\d{2}\b/', $label) && ! preg_match('/common paper/i', $label)) {
                 continue;
             }
-            if (! preg_match('/exam|paper|exemplar|common/i', $label)) {
+            if (! preg_match('/exam|paper|exemplar|common|ana tests|diagnostic test items/i', $label)) {
+                continue;
+            }
+            // Pages about the assessments that hold no papers.
+            if (preg_match('/guideline|timetable|report|results/i', $label)) {
                 continue;
             }
             $url = $this->resolveLink(html_entity_decode($href, ENT_QUOTES | ENT_HTML5), $baseUrl);
@@ -69,14 +73,18 @@ class DbePaperParser
         return array_values($found);
     }
 
-    /** @return array{year: ?int, session: string, grade: int} */
+    /** @return array{year: ?int, session: string, grade: ?int} */
     public function describeSitting(string $label): array
     {
         $year = preg_match('/\b((?:19|20)\d{2})\b(?!\s*-\s*\d)/', $label, $m) && ! preg_match('/\d{4}\s*-\s*\d{4}/', $label)
             ? (int) $m[1] : null;
-        $grade = preg_match('/grade\s*(1[0-2]|[1-9])\b/i', $label, $g) ? (int) $g[1] : 12;
+        // Grades 1-9 pages (ANA tests and exemplars, diagnostic items) cover several grades: each module names its own.
+        $multiGrade = (bool) preg_match('/\bANA\b|annual national|diagnostic|grades\s/i', $label);
+        $grade = preg_match('/grade\s*(1[0-2]|[1-9])\b/i', $label, $g) ? (int) $g[1] : ($multiGrade ? null : 12);
 
         $session = match (true) {
+            (bool) preg_match('/diagnostic/i', $label) => 'diagnostic',
+            (bool) preg_match('/\bANA\b|annual national/i', $label) && ! preg_match('/exemplar/i', $label) => 'annual_assessment',
             (bool) preg_match('/common paper/i', $label) => 'common_paper',
             (bool) preg_match('/exemplar/i', $label) => 'exemplar',
             (bool) preg_match('/supplementary/i', $label) => 'supplementary',
@@ -92,7 +100,7 @@ class DbePaperParser
     /**
      * Files on one sitting page.
      *
-     * @param  array{year: ?int, session: string, grade: int}  $sitting
+     * @param  array{year: ?int, session: string, grade: ?int}  $sitting
      * @return list<array{publisher: string, grade: int, subject_label: string, variant: ?string, year: int, session: string, paper_number: ?int, kind: string, languages: list<string>, title: string, source_url: string, source_page_url: string}>
      */
     public function papers(string $html, string $pageUrl, array $sitting): array
@@ -102,6 +110,12 @@ class DbePaperParser
         foreach ($modules as [, , $moduleTitle, $body]) {
             $module = $this->text($moduleTitle);
             $moduleYear = preg_match('/:\s*((?:19|20)\d{2})\s*$/', $module, $y) ? (int) $y[1] : null;
+            // "Grade 1 literacy", "GRADE 9 NUMERACY", "Grade 3: Mathematics": the module's own grade, then its subject part.
+            $moduleGrade = null;
+            if (preg_match('/^grade\s*(1[0-2]|[1-9])\b\s*:?\s*(.*)$/i', $module, $mg)) {
+                $moduleGrade = (int) $mg[1];
+                $module = trim($mg[2]) !== '' ? trim($mg[2]) : $module;
+            }
             $module = trim(preg_replace('/\s*:\s*[\d\s\-]+$/', '', $module) ?? $module);
             $module = trim(preg_replace('/\s*\((final|revised)\)\s*$/i', '', $module) ?? $module);
 
@@ -118,11 +132,12 @@ class DbePaperParser
                     $title = trim($d[2]);
                 }
                 $year = $docYear ?? $moduleYear ?? $sitting['year'];
-                if ($year === null) {
+                $grade = $moduleGrade ?? (preg_match('/^grade\s*(1[0-2]|[1-9])\b/i', $title, $tg) ? (int) $tg[1] : null) ?? $sitting['grade'];
+                if ($year === null || $grade === null) {
                     continue;
                 }
 
-                $entries[] = ['publisher' => 'dbe', 'grade' => $sitting['grade'], 'year' => $year, 'session' => $sitting['session'],
+                $entries[] = ['publisher' => 'dbe', 'grade' => $grade, 'year' => $year, 'session' => $sitting['session'],
                     'title' => $title, 'source_url' => $url, 'source_page_url' => $pageUrl] + $this->describeFile($module, $title);
             }
         }
@@ -133,6 +148,28 @@ class DbePaperParser
     /** @return array{subject_label: string, variant: ?string, paper_number: ?int, kind: string, languages: list<string>} */
     public function describeFile(string $module, string $title): array
     {
+        // Grades 1-9 file names: "Grade 1 Afrikaans Mathematics HL Exemplar memo", "Mathematics: Afrikaans", or just
+        // "Afrikaans" under a Mathematics module. The grade lives in the module; "Exemplar" is the sitting.
+        $title = trim(preg_replace('/^grade\s*\d{1,2}\s*:?\s*|\bexemplar\b/i', ' ', $title) ?? $title);
+        $title = trim(preg_replace('/\s+/', ' ', $title) ?? $title);
+        // Only the Grades 1-9 naming: NSC files always say "Paper 1 (English)" and take the general path below.
+        $gradesOneToNineNaming = ! preg_match('/[()]|\bpaper\b|\bP\d\b|answer\s*book/i', $title);
+        $titleIsMaths = (bool) preg_match('/mathematics/i', $title);
+        $moduleIsMathsOnly = preg_match('/numeracy|mathematics/i', $module) && ! preg_match('/languag|literacy/i', $module);
+        if ($gradesOneToNineNaming && ($titleIsMaths || $moduleIsMathsOnly) && ! preg_match('/^data\s*files?/i', $title)) {
+            $words = preg_split('/[\s:]+/', mb_strtolower($title)) ?: [];
+            $language = collect($words)->map(fn (string $w) => self::LANGUAGES[$w][1] ?? null)->filter()->first();
+
+            return [
+                'subject_label' => 'Mathematics',
+                'variant' => null,
+                'paper_number' => preg_match('/\b(?:paper|P)\s*(\d)\b/i', $title, $pn) ? (int) $pn[1] : null,
+                'kind' => preg_match('/memo|marking guideline/i', $title) ? 'memo' : 'question_paper',
+                'languages' => $language !== null ? [$language] : [],
+            ];
+
+        }
+
         $kind = match (true) {
             (bool) preg_match('/memo|marking guideline/i', $title) => 'memo',
             (bool) preg_match('/answer\s*book/i', $title) => 'answer_book',
@@ -147,9 +184,16 @@ class DbePaperParser
         if ($language === null && preg_match('/^(\w+)\s+(HL|FAL|SAL)\b/i', $title, $lt)) {
             $language = self::LANGUAGES[mb_strtolower($lt[1])] ?? null;
         }
+        // A bare language name ("Sepedi") under a "Home Language" module (diagnostic items).
+        $language ??= self::LANGUAGES[mb_strtolower($title)] ?? null;
         if ($language !== null) {
             [$name, $code] = $language;
-            $tier = preg_match('/\b(HL|FAL|SAL)\b/i', $title, $t) ? self::TIERS[strtolower($t[1])] : null;
+            $tier = preg_match('/\b(HL|FAL|SAL)\b/i', $title, $t) ? self::TIERS[strtolower($t[1])]
+                : (preg_match('/first additional/i', $module) ? self::TIERS['fal'] : (preg_match('/home language/i', $module) ? self::TIERS['hl'] : null));
+            // A named language paper with no other marker is a question paper (Grades 1-9 file names carry no "Paper").
+            if ($kind === 'other') {
+                $kind = 'question_paper';
+            }
             $rest = preg_replace('/^\S+\s+(HL|FAL|SAL)\b|\b(P|Paper|Memo)\s*\d\b|\bmemo\b|\bpaper\b/i', ' ', $title) ?? '';
             $variant = trim(preg_replace('/\s+/', ' ', $rest) ?? '', " ()-\t");
 
