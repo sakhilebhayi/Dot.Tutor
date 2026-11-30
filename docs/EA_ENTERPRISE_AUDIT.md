@@ -312,8 +312,17 @@ Scored by four independent auditors on `main` at `e80d5c7`, using the brief's we
 
 ### Remaining code-side items (low)
 
-- U-1: show "from" or the package price when find-a-tutor lists a lower per-hour price than the storefront.
-- U-3, U-4, U-7, U-9 to U-11: young-home layout at 1440, young-step clutter (search hint, apps grid), empty-state hierarchy, a booking summary on phones, the shelf glyph, guardian spacing.
+- ~~U-1, U-3, U-4, U-7, U-9, U-11~~ fixed after EA-9 (UX polish PR):
+  - "from" on find-a-tutor prices that vary;
+  - the head's action column wraps instead of squeezing the young headline;
+  - the young step drops the shortcut hint and Dot Apps, and "Practise" no longer repeats;
+  - quiet empty states inside panels;
+  - the price in the booking page's opening line;
+  - space after the guardian's urgent panel.
+
+  Checked before and after with screenshots. A targeted axe re-sweep of the changed pages found 0 violations and 0 small targets.
+- U-10 is not a defect: the head's book-spine band animates in. Captured after the animation, it is a complete shelf drawn on the rule; the auditor's screenshot caught it mid-animation.
+- Grades 1–9 papers: added after EA-9 (#69). The DBE ANA tests and memos (2013–2015), ANA exemplars (2013) and diagnostic test items (2021–2024) are indexed and linked, about 764 files.
 - N-02: shrink the PHPStan baseline by adding model property and relation types.
 - N-03: remaining repeated per-request lookups (`tutor_profiles` exists ×3, `learner_profiles`).
 - N-05, N-06 (code quality): bound tutor material and course lists; one sales-aggregation query.
