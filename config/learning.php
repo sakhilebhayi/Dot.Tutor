@@ -71,6 +71,8 @@ return [
 
     'past_papers' => [
         'dbe_index_url' => env('PAST_PAPERS_DBE_INDEX_URL', 'https://www.education.gov.za/Curriculum/NationalSeniorCertificate(NSC)Examinations/NSCPastExaminationpapers.aspx'),
+        // Grades 1-9: the Annual National Assessment tests, exemplars and diagnostic test items.
+        'dbe_grades_1_9_index_url' => env('PAST_PAPERS_DBE_GRADES_1_9_INDEX_URL', 'https://www.education.gov.za/Curriculum/AnnualNationalAssessments.aspx'),
         'user_agent' => env('PAST_PAPERS_USER_AGENT', 'Mozilla/5.0 (compatible; StudyLibraryIndexer/1.0)'),
         'delay_seconds' => (float) env('PAST_PAPERS_DELAY_SECONDS', 4),
         'cache_dir' => env('PAST_PAPERS_CACHE_DIR', storage_path('app/private/past-paper-cache')),
