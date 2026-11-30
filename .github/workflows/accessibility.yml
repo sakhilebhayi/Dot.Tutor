@@ -1,0 +1,89 @@
+name: Accessibility
+
+# EA-8 / audit C-04 (docs/EA_ENTERPRISE_AUDIT.md): the R-47 accessibility harness (scripts/a11y) ran only on a
+# developer machine. This runs it on pull requests that change what people see: the demo database, the dev server, axe
+# over every role at 390 and 1440 px (light), failing on any serious or critical rule, and the keyboard-only journeys.
+# The full matrix (768 px and the dark theme too) stays a local run: `node scripts/a11y/sweep.mjs`.
+on:
+  pull_request:
+    paths:
+      - 'resources/**'
+      - 'app/Domain/*/Views/**'
+      - 'app/Domain/*/resources/**'
+      - 'config/tutor_nav.php'
+      - 'dot-ui/**'
+      - 'public/dot-ui/**'
+      - 'scripts/a11y/**'
+      - '.github/workflows/accessibility.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: a11y-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  a11y:
+    name: Accessibility (axe + keyboard)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ${{ github.workspace }}/database/a11y.sqlite
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: log
+      APP_URL: http://127.0.0.1:8721
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+          coverage: none
+          extensions: sqlite3, pdo_sqlite, mbstring, intl, bcmath, curl, gd, fileinfo, openssl
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install
+        run: |
+          cp .env.example .env
+          composer install --no-interaction --prefer-dist --no-progress
+          php artisan key:generate
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Demo database
+        run: |
+          touch "$DB_DATABASE"
+          php artisan migrate --force
+          php artisan academic:sync
+          for s in DemoStudentSeeder DemoOpsSeeder DemoTutorWorkspaceSeeder DemoCommunitySeeder DemoClassroomSeeder; do php artisan db:seed --class=$s --force; done
+
+      - name: Start the app
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 nohup php artisan serve --host=127.0.0.1 --port=8721 > storage/logs/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8721/up >/dev/null && break; sleep 1; done
+
+      - name: axe sweep (fails on serious or critical)
+        run: node scripts/a11y/sweep.mjs --vp 390,1440 --theme light --ci
+
+      - name: Keyboard journeys
+        run: |
+          php artisan cache:clear
+          node scripts/a11y/keyboard.mjs
+
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-reports
+          path: storage/a11y
+          retention-days: 14

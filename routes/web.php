@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\EcosystemAuthController;
 use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LessonResourceController;
+use App\Http\Controllers\ReadinessController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SessionRatingController;
 use App\Http\Controllers\SubjectController;
@@ -40,6 +41,19 @@ Route::post('/csp-report', CspReportController::class)
     ])
     ->middleware('throttle:60,1,csp-report')
     ->name('csp.report');
+
+// Readiness for an outside uptime monitor (EA audit O-02): database, scheduler, queue and deliveries; 503 when any has
+// stalled. Session-less like the CSP endpoint, so a probe every minute writes nothing.
+Route::get('/ready', ReadinessController::class)
+    ->withoutMiddleware([
+        'Illuminate\Foundation\Http\Middleware\PreventRequestForgery',
+        'Illuminate\Foundation\Http\Middleware\VerifyCsrfToken',
+        'Illuminate\Foundation\Http\Middleware\ValidateCsrfToken',
+        StartSession::class,
+        ShareErrorsFromSession::class,
+    ])
+    ->middleware('throttle:30,1,ready')
+    ->name('ready');
 
 Route::get('/', function () {
     return view('welcome');
