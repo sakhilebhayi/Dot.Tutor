@@ -75,10 +75,12 @@ nav[aria-label='Breadcrumb'] .td-link {
     padding-block: 2px;
 }
 
-/* EA audit A-03: the shared search's "Ctrl K" hint reads 5.4:1 on the young step, which is held to AAA (7:1). It sits on
-   the search pill, which stays light in both themes, so it takes the pill's own ink (about 15:1), not the page ink. */
-[data-td-step='young'] .dsr-kbd {
-    color: var(--dsr-pill-ink);
+/* EA audit A-03 / EA-9 U-4: the young step (Grades 1-3) shows fewer choices. The keyboard-shortcut hint means nothing
+   to a young reader (and read 5.4:1 against the step's AAA bar), and the Dot Apps switcher leads to business tools, so
+   both are left out there. The search itself stays. */
+[data-td-step='young'] .dsr-kbd,
+[data-td-step='young'] .dh .dsw {
+    display: none;
 }
 
 

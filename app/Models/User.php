@@ -83,6 +83,16 @@ class User extends Authenticatable
             && GuardianLink::query()->where('guardian_id', $this->id)->active()->exists());
     }
 
+    /**
+     * Whether this person has a tutor profile (any status). The shell header, the role home and search ask it on every
+     * page, so it is read once per user per request (EA-9 N-03). Code that creates a profile and then needs a fresh
+     * answer in the same request asks `tutorProfile()->exists()` directly.
+     */
+    public function hasTutorProfile(): bool
+    {
+        return once(fn (): bool => $this->tutorProfile()->exists());
+    }
+
     /** @return HasOne<TutorProfile, $this> */
     public function tutorProfile(): HasOne
     {

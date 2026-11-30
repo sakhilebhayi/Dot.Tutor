@@ -8,6 +8,7 @@ use App\Domain\Learning\Library\PastPaperCatalogue;
 use App\Domain\Learning\Library\PoliteFetcher;
 use App\Domain\Learning\Models\PastPaper;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
@@ -25,18 +26,30 @@ class IndexDbePastPapers extends Command
 
     public function handle(DbePaperParser $parser, PastPaperCatalogue $catalogue, PoliteFetcher $fetcher): int
     {
-        $indexUrl = (string) config('learning.past_papers.dbe_index_url');
+        $indexUrls = array_values(array_filter([
+            (string) config('learning.past_papers.dbe_index_url'),
+            (string) config('learning.past_papers.dbe_grades_1_9_index_url'),
+        ]));
         $useCache = ! $this->option('fresh');
         $dryRun = (bool) $this->option('dry-run');
         $only = array_map('mb_strtolower', (array) $this->option('only'));
 
-        try {
-            $sittings = $parser->sittings($fetcher->get($indexUrl, $useCache), $indexUrl);
-        } catch (Throwable $e) {
-            $this->error('Could not read the index page: '.$e->getMessage());
+        $sittings = [];
+        $indexesRead = 0;
+        foreach ($indexUrls as $indexUrl) {
+            try {
+                $sittings = array_merge($sittings, $parser->sittings($fetcher->get($indexUrl, $useCache), $indexUrl));
+                $indexesRead++;
+            } catch (Throwable $e) {
+                $this->warn('Could not read the index page '.$indexUrl.': '.$e->getMessage());
+            }
+        }
+        if ($indexesRead === 0) {
+            $this->error('Could not read any index page.');
 
             return self::FAILURE;
         }
+        $sittings = collect($sittings)->unique('url')->values()->all();
 
         $sittings = array_values(array_filter($sittings, function (array $sitting) use ($catalogue, $only) {
             try {
@@ -88,6 +101,11 @@ class IndexDbePastPapers extends Command
             $totals['retired'] += $retired;
             $this->line(sprintf('  %-55s %4d files (%d new, %d refreshed, %d skipped, %d retired)',
                 $sitting['label'], count($entries), $new, $refreshed, $skipped, $retired));
+        }
+
+        if (! $dryRun) {
+            Cache::add(PastPaper::CACHE_VERSION_KEY, 0);
+            Cache::increment(PastPaper::CACHE_VERSION_KEY);
         }
 
         $this->info(sprintf('%s: %d new, %d refreshed, %d skipped, %d retired, %d pages failed, %d live requests.',

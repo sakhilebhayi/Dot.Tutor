@@ -58,6 +58,8 @@
         flex-wrap: wrap;
         gap: var(--td-space-2);
         align-items: center;
+        /* EA-9 U-3: a chip beside the primary action wraps above it instead of squeezing the headline column. */
+        max-width: 26rem;
         justify-content: flex-end;
     }
 

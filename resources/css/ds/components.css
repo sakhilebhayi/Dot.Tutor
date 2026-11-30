@@ -567,6 +567,22 @@
         color: var(--td-ink-2);
     }
 
+    /* EA-9 U-7: inside a panel the empty state is a quiet line under the panel's own title, never louder than it. */
+    .td-panel .td-state {
+        gap: var(--td-space-2);
+        padding: var(--td-space-5);
+    }
+
+    .td-panel .td-state__glyph {
+        width: 2rem;
+        height: 2rem;
+        font-size: 1rem;
+    }
+
+    .td-panel .td-state__title {
+        font-size: var(--td-text-base);
+    }
+
     .td-state--success .td-state__glyph { background: var(--td-success-soft); color: var(--td-success-ink); }
     .td-state--error .td-state__glyph { background: var(--td-danger-soft); color: var(--td-danger-ink); }
     .td-state--loading .td-state__glyph { background: var(--td-primary-soft); color: var(--td-primary-soft-ink); }

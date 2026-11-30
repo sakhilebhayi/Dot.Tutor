@@ -38,6 +38,8 @@ class LearnerPolishTest extends TestCase
         $this->assertSame(1, substr_count($html, 'form="book-form"'), 'one submit, outside the form, beside the price');
         $this->assertStringContainsString('id="book-form"', $html);
         $this->assertStringContainsString('Request this lesson', $html);
+        // EA-9 U-9: the price is in the opening line, so a phone shows it before the time picker.
+        $this->assertMatchesRegularExpression('/class="td-page-head__lede">[^<]*minutes · (R[\d\s,.]+|free)</u', $html);
     }
 
     public function test_reasons_every_tutor_shares_are_said_once(): void

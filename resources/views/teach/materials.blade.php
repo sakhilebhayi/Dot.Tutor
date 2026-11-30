@@ -28,6 +28,7 @@
                         @endforeach
                     </tbody>
                 </x-td.table>
+                @if ($resources->hasPages())<div class="p-4"><x-td.pagination :paginator="$resources" label="Your uploads pages" /></div>@endif
             @endif
         </x-td.panel>
 

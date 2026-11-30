@@ -18,6 +18,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class PastPaper extends Model
 {
+    /** Bumped after every indexer run so the cached filter lists (PastPaperController::facets) refresh. */
+    public const CACHE_VERSION_KEY = 'past-papers:version';
+
     /** @use HasFactory<PastPaperFactory> */
     use HasFactory;
 

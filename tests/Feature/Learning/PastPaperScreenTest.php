@@ -4,6 +4,8 @@ namespace Tests\Feature\Learning;
 
 use App\Domain\Learning\Models\PastPaper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class PastPaperScreenTest extends TestCase
@@ -114,5 +116,31 @@ class PastPaperScreenTest extends TestCase
             $this->assertStringNotContainsString('computer', $book['url']);
             $this->assertStringNotContainsString('information-technology', $book['url']);
         }
+    }
+
+    public function test_filter_lists_are_cached_until_the_indexer_runs_again(): void
+    {
+        // EA-9 P-07: five aggregate queries per view became one cache read; the indexer bumps the version.
+        $this->seedPapers();
+        $this->actingAs($this->learner());
+        $count = function (): int {
+            $n = 0;
+            DB::listen(function () use (&$n): void {
+                $n++;
+            });
+            $this->get('/learning/past-papers')->assertOk();
+
+            return $n;
+        };
+
+        $first = $count();
+        $second = $count();
+        $this->assertLessThan($first, $second, 'the second view reads the filter lists from the cache');
+
+        PastPaper::factory()->create(['grade' => 9, 'subject_label' => 'Natural Sciences', 'session' => 'annual_assessment', 'year' => 2015]);
+        $this->assertArrayNotHasKey(9, $this->get('/learning/past-papers')->viewData('gradeCounts'), 'still the cached counts');
+
+        Cache::increment(PastPaper::CACHE_VERSION_KEY);
+        $this->assertSame(1, $this->get('/learning/past-papers')->viewData('gradeCounts')[9] ?? null, 'fresh after the indexer bumps the version');
     }
 }
