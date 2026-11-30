@@ -47,7 +47,7 @@ function pageList(i) {
         young: ['demo.grade3@example.test', ['/learn', '/find-a-tutor', '/learn/courses', '/learn/progress', '/learn/practice', '/learn/account', '/learn/profile', '/learn/purchases', '/rooms', '/comms/inbox', '/comms/preferences', '/safety/me', '/ai', `/t/${i.thandekaProfile}`, `/learning/courses/${i.course}`]],
         teen: ['demo.teen@example.test', ['/learn', '/rooms', `/rooms/${i.teenRoom}`, `/rooms/posts/${i.teenQuestion}`, '/safety/conversations', '/safety/me', '/ai', '/learn/progress', '/learn/courses']],
         matric: ['demo.matric@example.test', ['/learn', `/find-a-tutor?subject_id=${i.maths}`, `/t/${i.thandekaProfile}`, '/tutors', `/learn/book/${i.thandekaOffering}`, `/learn/lessons/${i.matricLesson}`, '/my/bookings',
-            '/learn/courses', '/learning/courses', `/learning/courses/${i.course}`, '/learning/library',
+            '/learn/courses', '/learning/courses', `/learning/courses/${i.course}`, '/learning/library', '/learning/past-papers', '/learning/past-papers?grade=12', '/learning/past-papers?grade=8',
             '/learn/practice', '/learn/progress', '/learn/purchases', '/learn/account', '/learn/profile', '/learn/welcome', '/comms/inbox', '/comms/preferences', '/safety/me', '/safety/conversations', '/classroom', '/ai', '/ai/describe', '/user/profile']],
         university: ['demo.university@example.test', ['/learn', '/learn/courses', '/rooms']],
         adult: ['demo.adult@example.test', ['/rooms', `/rooms/${i.adultRoom}`, `/rooms/posts/${i.adultQuestion}`, `/rooms/groups/${i.group}`, `/rooms/${i.tutorRoom}`, `/rooms/levels/${i.level}`]],

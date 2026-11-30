@@ -1,0 +1,207 @@
+# Dot.Tutor enterprise readiness audit — EA-0 baseline and remediation plan
+
+Brief: `~/Dot/briefs/ENTERPRISE_READINESS_AUDIT.md` (owner, 2026-11-26; reusable across Dot platforms; first run InfoDot R-72).
+Requested by the owner on 2026-11-30, after the past-paper library went live.
+Audited: `main` at `d193e73`. Production runs `b1c13c7`, deployed 2026-11-30 12:46 UTC; the only difference is #42, which adds a
+workflow and no app code.
+Method:
+- Four read-only audits ran in parallel: security and tenancy; email and notifications; performance, database and code
+  quality; operations, CI and functional integrity.
+- The R-47 accessibility harness (`scripts/a11y`) was re-run against a demo database (every `Demo*` seeder plus two
+  indexed DBE sittings).
+- The live site was checked directly from a normal client.
+- Every Critical and High finding was spot-checked against the code before it was recorded.
+
+Nothing was changed in production and no real data was touched. Structure copied from InfoDot's `R72_ENTERPRISE_AUDIT.md`; the
+findings are Dot.Tutor's own.
+
+## 1. Measured baseline
+
+| Measure | Value | Source |
+| --- | --- | --- |
+| Size | 698 routes (662 app), 105 controllers, 127 models, 15 domains, 47 migrations, 315 views, 60.6k lines of PHP | `route:list`, file counts |
+| Tests | 1,331 tests, 16,721 assertions, 130 s on SQLite. One run: 1,324 pass, 7 skipped. Another: 1 order-dependent failure (`MessagingTest` attachment) | `php artisan test` (two runs) |
+| CI on `main` | Last 40 runs: 0 failed (19 CI successes, 2 cancelled by concurrency, 15/15 deploys green). Jobs: PHPUnit on SQLite and Postgres 16, upgrade rehearsal, JS build, signed-in smoke | `gh run list` |
+| Merge gate | **None.** Branch protection has no required checks and no required reviews; only the deploy calls CI | `gh api …/branches/main/protection` |
+| Static analysis | PHPStan level 5: **469 errors**, no baseline, not run in CI | `vendor/bin/phpstan analyse` |
+| Dependencies | `composer audit`: 16 advisories in 7 packages (symfony http-foundation ×5, routing ×3, http-kernel ×2, mailer ×2, mime, yaml, laravel/framework). `npm audit`: 2 critical and 3 high, all dev/build-only | `composer audit`, `npm audit` |
+| Query counts (signed-in learner) | `/learn` 36–39, `/learning/library` 16, `/learning/past-papers` 21, `/ops` 68, **`/find-a-tutor` 95 with 5 tutors, 290 with 25** | `DB::listen` measurement |
+| Accessibility (axe, 928 page states, every role, 390/768/1440, light and dark) | 838 states with a serious violation: 834 of them are one shared header button. 0 with horizontal scroll, 72 with small targets. Keyboard: all six journeys pass. Reduced motion: 22/22 | `scripts/a11y/{sweep,keyboard,motion}.mjs` |
+| Live site | TLS (Let's Encrypt, valid to 2027-02-26), http→https 301, nonce CSP enforced, HSTS 180 days, nosniff, SAMEORIGIN, COOP, Permissions-Policy, session cookie Secure/HttpOnly/Lax, branded 404/419/405 with no leakage. `/` TTFB 1.1–1.3 s. **`security.txt` 404** | `curl` |
+| Backups | Host tool backup and verify OK today: sqlite, 146 tables, integrity ok. Tutor's own nightly backup paused (essential-only cron) | InfoDot `backups.yml` runs 46421599812, 46421718602 |
+
+## 2. Initial scorecard (brief's weights)
+
+| Area | Weight | Initial | Basis |
+| --- | ---: | ---: | --- |
+| Security and data protection | 20% | **7.0** | Authorisation held on every high-risk route traced (about 25 spot-checked across money, guardians, messages, classroom and files). The route-authorisation map test exists. OIDC with PKCE, webhook HMAC with re-verification, upload sniffing and parameterised raw SQL are sound. Lost on Markdown link injection in mail (E-02), 16 unpatched advisories including a Host-header URL generation flaw with no trusted-hosts list (S-01, S-02), and no step-up on operator money and role writes (S-03). |
+| Functional correctness and regression stability | 15% | **6.5** | Every route resolves, every core seam has a real adapter, the suite is deep on two engines. Lost because, with cron paused, holds never release, guardian approvals never expire and reminders never send (EA-C1). Also: no merge gate (C-01), browser E2E off CI, one order-dependent test, paid journeys never run end to end in production. |
+| UX/UI quality and usability | 15% | **7.0** (partially verified) | R-47 design system and screens; the past-papers screen was checked at 375 and desktop in both themes today. Not yet a fresh rendered pass of every signed-in screen at three widths. Tutors have no Messages nav item (F-01). |
+| Accessibility | 10% | **6.5** | The harness is excellent and overflow is 0, but R-47's "0 serious" has regressed: the shared `dot-ui` account button fails WCAG 2.5.3 on 140 pages. Also `/ops` has 72 prohibited-ARIA nodes, the young step misses AAA contrast on 12 pages, and 12 pages have small targets or duplicate landmarks. No real screen-reader session. |
+| Email and notification reliability | 10% | **6.0** | The delivery ledger is close to enterprise grade (idempotent, honest outcomes, minor-aware routing, preferences, quiet hours, 75 tests). Lost on the paused delivery, retry, reminder and escalation jobs (EA-C1), Markdown injection (E-02), the guardian-approval email sent synchronously inside the booking transaction (E-03), and no alert on failed deliveries (E-05). |
+| Performance and scalability | 10% | **6.5** | Statement-budget tests exist and most pages are flat at 13–40 statements. Pagination is in SQL and the build is 304 KB. Lost on the find-a-tutor N+1 (P-01), production SQLite with no proven WAL while sessions, cache and queue share the file (P-02, P-03), discovery loading every tutor (P-04), and 122 foreign keys with no index (P-06). |
+| Code quality and architecture | 10% | **6.0** | Consistent domains, contracts and seams, a large green suite. Lost on PHPStan being nominal (469 errors, some real type bugs), 204 inline validations against 1 FormRequest, scattered authorisation, and 900+ line classes on the booking path. |
+| Infrastructure and operational reliability | 10% | **5.5** | The deploy is careful: restore points before any change, preflight, crontab lock, thorough smoke, no tracked runtime files. Lost on nobody being alerted (no error tracker, no verified uptime monitor or cron alert, O-02), SQLite on a shared host, Tutor's own backups paused, and manual recovery after a failed deploy. |
+| **Weighted total** | 100% | **6.5 / 10** | |
+
+One Critical issue was found (EA-C1). Under the brief's rule, no high overall score may stand while it is open.
+
+## 3. Findings register
+
+Severity per the brief. "Owner" = needs the owner's access, credentials, host settings, money or a decision.
+
+### Critical
+| ID | Sev | Finding | Evidence |
+| --- | --- | --- | --- |
+| EA-C1 | **Critical** | Essential-only cron pauses **all 14** of Tutor's scheduled jobs, including the email and notification jobs the owner's 2026-11-27 order keeps running. Tutor's `essential` list is empty, so nothing matches. **Effects:** a failed email is never retried (`comms:deliver`); lesson and assignment reminders never send (`comms:reminders`); unacknowledged safeguarding incidents about minors never escalate to operators (`safety:escalate-incidents`). The non-mail jobs also stop: guardian approvals never expire, unpaid marketplace holds never release, settlement never runs. | `config/dot_cron.php` `'essential' => []`; `php artisan dot:cron-status` shows all PAUSED. Production `.env` not readable from here (the default is essential-only). |
+
+### Security and data protection
+| ID | Sev | Finding | Evidence |
+| --- | --- | --- | --- |
+| E-02 | High | User-written titles and names go into Markdown mail through `{{ }}`, which escapes HTML but not Markdown. A rendered `[Verify your account](https://evil.example)` became a live link in mail from InfoDot's domain, sent to teens and guardians | `resources/views/comms/mail/notification.blade.php:2,4`; `CommunityNotifications.php:45,149`; `LearningNotifications.php:78,102,127` |
+| S-01 | Medium | 16 composer advisories, including symfony/http-foundation CVE-2026-135802 (generated URLs follow a client-chosen host) and CVE-2026-135801 (path-rule bypass, relevant to the cPanel deny file), mailer `require_tls` bypass and mime header injection | `composer audit` |
+| S-02 | Medium | No trusted-hosts list and no forced root URL: reset links and other absolute URLs are built from the Host header | `bootstrap/app.php:19-26` |
+| S-03 | Medium | No step-up re-authentication on operator writes: granting ops roles, payouts, refunds, credits, restricting users. `tutor.recent-auth` is on 4 routes only | `routes/tutor/money.php:61-82`; `RoleAdministration::setRoles` |
+| S-04 | Low | `/forgot-password` says when an email is unknown and has no route throttle (reachable only while SSO is off or in break-glass) | Fortify routes; no `lang/en/passwords.php` |
+| S-05 | Low | Login limiter keyed on email+IP only: no per-IP cap against spraying | `FortifyServiceProvider.php:43-47` |
+| S-06 | Low | `/auth/ecosystem` login-CSRF guard falls back to `Sec-Fetch-Site: same-site` and, with `redeem_url` unset, to any sibling `*.infodot.co.za` app | `EcosystemAuthController.php:53-77` |
+| S-07 | Low | npm: 2 critical and 3 high in build-only devDependencies (concurrently, shell-quote, vite, nanoid, source-map-js) | `npm audit` |
+| S-08 | Low | `SESSION_ENCRYPT` off: database sessions in SQLite hold the InfoDot `id_token` in plaintext | `config/session.php:50` |
+| S-09 | Low | CSP keeps `style-src 'unsafe-inline'` and `'unsafe-eval'` on Livewire pages (documented trade-off); HSTS 180 days without `includeSubDomains` | `SecurityHeaders.php:66-68`; live headers |
+| O-05 | Low | `/.well-known/security.txt` is 404 on Tutor (R-21/R-22 claimed it fleet-wide) | `curl` |
+| E-09 | Low | `GuardianInvited` sends the learner's full name to whatever unverified address the learner types | `Guardians.php:70` |
+
+Verified sound:
+- **SSO:** PKCE S256, single-use state, nonce compared with `hash_equals`, RS256 with iss/aud/azp/iat/exp checks, verified email, deep links cleaned twice, POST-only logout with back-channel jti replay protection.
+- **Ecosystem token:** in the POST body only, single-use, session regenerated.
+- **Authorisation:** about 25 high-risk parameterised actions were traced and every one is scoped by relation, helper, Gate or service. Operator routes are behind `operator` with per-route roles; `RouteAuthorizationMapTest`.
+- **Guardian invitations:** hashed, adult and verified-email checks.
+- **Injection and XSS:** no mass assignment or `unserialize`; Markdown rendered with `html_input=strip`.
+- **Uploads:** sniffed from the bytes, EXIF stripped, private disk.
+- **Paystack webhook:** HMAC-SHA512 on the raw body with re-verification.
+- **Secrets and debug:** none committed; the deploy forces `APP_DEBUG=false`.
+- **Privacy:** account closure, data export and audit records exist.
+
+### Functional correctness and CI
+| ID | Sev | Finding | Evidence |
+| --- | --- | --- | --- |
+| C-01 | High | CI does not gate merges: no required status checks or reviews on `main` | branch protection API |
+| C-02 | Medium | PHPStan level 5 shows 469 errors with no baseline and no CI step. Some are real: `+` on `string\|null` in `AiGateway.php:134,160`; offsets on `string\|null` in `NeedAssistant.php:67-69` and `AiInteraction.php:111-113` | `phpstan analyse` |
+| C-03 | Medium | No dependency audit gate (`npm ci --no-audit`, no `composer audit`, no Dependabot) | `ci.yml` |
+| C-04 | Medium | Browser E2E (Playwright walkthroughs) and the a11y harness run only on a developer machine | `ci.yml` header |
+| C-05 | Low | `MessagingTest::test_attachments_are_sniffed_stored_privately…` fails depending on run order | full-suite run |
+| F-01 | Low | Tutors get no Messages nav item: `tutor_nav.php:71` names only `messages.index`, which does not exist | `ShellNavigation.php:53` |
+| F-02 | Low | Two leftover Jetstream views reference unregistered routes (`api-tokens.index`, `verification.send`); nothing renders them today | `navigation-menu.blade.php`, `auth/verify-email.blade.php` |
+| F-04 | Medium (Owner) | R-47 owner steps still open, so payments are inert: Postgres (3), SMTP (9), Paystack keys (10–11), admin plus two safeguarding officers (7), AI/TURN/VAPID (14–16), monitoring and restore drill (17), legal and POPIA reviews (19–23), end-to-end journey (24) | `docs/R47_REPORT.md` §29 |
+
+Verified sound:
+- All 659 controller actions resolve.
+- Every route name used in Blade, code and config exists, apart from F-01 and F-02.
+- Every Learning and Marketplace port has a real adapter (the only runtime Null is the AI summary drafter, labelled on the page).
+- Upgrade rehearsal on a populated pre-R-47 database.
+
+### Email and notifications
+| ID | Sev | Finding | Evidence |
+| --- | --- | --- | --- |
+| E-03 | High | `GuardianApprovalRequested` is sent by synchronous SMTP inside the booking `DB::transaction`, with SMTP `timeout` null. An SMTP failure rolls back the minor's booking and returns 500; a slow SMTP holds locks; a rollback after the send emails a guardian about an approval that does not exist | `DatabaseGuardianApprovals.php:71`; `BookingFlow.php:75,138,300,358,375,406`; `config/mail.php` |
+| E-04 | Medium | `GuardianInvited`, `GuardianAdded`, `PayoutAccountChanged` and `SsoClaimCodeMail` are sent in the request with no retry | `Guardians.php:70,160`; `Payouts.php:73`; `TutorProvisioner.php:90` |
+| E-05 | Medium | No alert or operator view for failed or stuck deliveries. `DeliverNotifications` has `$tries=1`; preflight counts only `failed_jobs` | `DeliverNotifications.php:19`; `TutorPreflight.php:644` |
+| E-06 | Medium | No retention for `notifications`; `comms:prune` covers deliveries only (and is paused) | `PruneCommand.php:19-22` |
+| E-07 | Low | `PayoutAccountChanged` is email-only: no in-app record and no delivery row | `PayoutAccountChanged.php:16` |
+| E-08 | Low | No `List-Unsubscribe` header; the footer settings link needs sign-in (nothing sends marketing today) | `notification.blade.php:21` |
+| E-10 | Low | No test asserts the rendered `CommsMail` body, its escaping, or `GuardianAdded`/`GuardianInvited` content | `tests/Feature/Comms` |
+
+Verified sound:
+- **Ledger:** in-app first, one delivery row per event, person and channel (insertOrIgnore); compare-and-swap claims with a lease; backoff 60/300/900/3600 s up to 5 attempts.
+- **Coverage:** bookings, payments, refunds, payouts, guardian approvals, safeguarding alerts, tutor decisions and verification are all covered.
+- **Minors:** a minor's first name only to tutors; in-app only for children; marketing refused.
+- **Preferences:** mandatory categories locked.
+- **Inbox:** owner-scoped; `private, no-store`.
+- **Honest outcomes:** the `log` mailer is recorded as skipped, not sent.
+
+### Performance and scalability
+| ID | Sev | Finding | Evidence |
+| --- | --- | --- | --- |
+| P-01 | High | N+1 on find-a-tutor. The per-row `view_contact` check runs about 10 statements per tutor: 95 statements with 5 tutors, 290 with 25, on the production SQLite | `FindComposer.php:118` → `ContactPrivacy::profileText` |
+| P-02 | High (Owner to confirm) | SQLite WAL and IMMEDIATE transactions are opt-in by env and not checked by preflight; production is not shown to run WAL | `config/database.php:46-49`; `TutorPreflight.php:400` |
+| P-03 | High | Cache, sessions and queue all default to the `database` driver: every request's session write competes for SQLite's single writer lock | `config/cache.php:18`, `session.php:21`, `queue.php:16` |
+| P-04 | Medium | Tutor discovery API loads every approved tutor and paginates in PHP | `DiscoveryController.php:59-62` |
+| P-05 | Medium | Matching takes at most 300 candidates ordered by `id`: past 300 per subject, newer tutors are never considered | `MatchingService.php:66-75` |
+| P-06 | Medium | 122 of 288 foreign keys have no leading index (e.g. `tutor_sessions.subject_id`, `classroom_attendees.user_id`, `money_refunds.payment_id`) | `pragma foreign_key_list`/`index_list` on a fresh migrate |
+| P-07 | Low | Reference data (curricula, levels, languages, past-paper facets) is re-queried on every render; 5 `remember` calls in the app | `LearningComposer.php:16-26`; `PastPaperController.php:55-61` |
+| P-08 | Low | The same guardian-link and learner-profile lookups run 4 times per learner page | `RoleHome.php:56`, `TutorSearch.php:84`, `GuardianShell.php:68`, `AgeResolver.php:137` |
+| P-09 | Low | `/ops` runs 68 separate counts; grouped aggregates would be cheaper | measured |
+| O-07 | Low | `/` TTFB 1.1–1.3 s from a normal client | `curl -w` |
+
+Verified sound:
+- `busy_timeout` of 5 s.
+- Scoped `LearnerContext` memo.
+- Matching batch-loads relations, guarded by `ListQueryBudgetTest`.
+- Poll budgets are tested.
+- Past papers are paginated in SQL with composite indexes.
+- 40 `paginate()` sites.
+- Build is 304 KB in total.
+
+### Code quality and architecture
+| ID | Sev | Finding | Evidence |
+| --- | --- | --- | --- |
+| Q-02 | Medium | 204 inline `validate([...])` calls in 74 files against 1 FormRequest | `grep` |
+| Q-03 | Medium | Authorisation spread across 10 policies, 11 Gates and 123 ad-hoc checks, which makes coverage hard to prove | `grep` |
+| Q-04 | Medium | Large classes on critical paths: `TutorPreflight` 965 lines, `BookingFlow` 931 (18 public methods), `MatchingService` 660 | `wc` |
+| Q-05 | Low | The curricula/levels query is copied in 6 places | `grep "with(['levels'"` |
+| Q-06 | Low | Jetstream Teams scaffolding left over, with type errors | `config/jetstream.php:65`; `app/Actions/Jetstream` |
+
+### Accessibility
+| ID | Sev | Finding | Evidence |
+| --- | --- | --- | --- |
+| A-01 | High | The shared `dot-ui` account button shows initials ("DS") but its accessible name is "Account menu: Name". This fails WCAG 2.5.3 (speech users cannot say what they see) on 140 signed-in pages, 834 of 838 failing states. **It is in the shared `dot-ui` component (checksum-pinned, drift-tested), so the fix belongs upstream and applies to every Dot platform** | `resources/views/components/dot/account-menu.blade.php:45-46` |
+| A-02 | Medium | `/ops`: 72 nodes with a prohibited ARIA attribute | sweep |
+| A-03 | Medium | Young step (Grades 1–3) misses AAA contrast on 12 pages, a regression from R-47's 0 | sweep, `color-contrast-enhanced` |
+| A-04 | Low | Duplicate landmark names on 12 pages; one is `/learning/past-papers` (the header search and the filter form are both an unnamed `role=search`) | sweep, `landmark-unique` |
+| A-05 | Low | Targets under 24 px on 12 pages: room breadcrumbs (`a.td-link` 22 px), the past-papers "Filter papers" link (22 px), the ops audit link (18 px) | sweep |
+| A-06 | Low | Heading order skips on the legacy Jetstream `/user/profile` | sweep |
+
+Verified sound:
+- 0 horizontal overflow across 928 states at 390, 768 and 1440 px in both themes.
+- The harness covers every role and age band.
+
+Keyboard and motion (re-run 2026-11-30):
+- **Reduced motion:** 22 of 22 checks pass.
+- **Keyboard:** pages at 390 and 1440 px plus six journeys, 184 checks. Every journey passed:
+  - book a lesson, take a quiz, post in a room, join the classroom;
+  - a guardian approving a request and an operator releasing a held post (these two passed on the first run; a second run had no fixture left to act on).
+- **Harness drift fixed in this PR:** the booking page now leads with a day picker, so the check Tabs to the first *time* radio. A keyboard-only booking was confirmed by hand (day, then time, then request: lesson created).
+- **Sweep coverage:** now includes `/learning/past-papers`.
+
+## 4. Remediation plan
+
+One PR per phase, in the brief's priority order. Each merges on green CI and deploys only on the owner's word, after a verified backup.
+
+| Phase | Scope | Findings |
+| --- | --- | --- |
+| **EA-1** | Cron: list Tutor's mail and notification jobs as essential (`comms:deliver`, `comms:reminders`, `safety:escalate-incidents`); a test that `dot:cron-status` shows them running. The other paused jobs wait for the owner's decision (below) | EA-C1 |
+| **EA-2** | Mail safety: escape Markdown in every user-supplied mail field; send `GuardianApprovalRequested` after commit and queued; queue the other direct mails; SMTP timeout; operator view and alert for failed deliveries; `notifications` retention; rendered-mail tests | E-02, E-03, E-04, E-05, E-06, E-07, E-10 |
+| **EA-3** | Security hardening: `composer update` symfony/laravel; trusted hosts and forced root URL; `tutor.recent-auth` on operator money and role writes; generic forgot-password with a throttle; per-IP login limit; tighten the ecosystem guard; `npm audit fix`; encrypted sessions; `security.txt` | S-01 to S-08, O-05, E-09 |
+| **EA-4** | CI gates: PHPStan baseline plus CI step (fix the real type bugs first), `composer audit` and `npm audit` steps, Dependabot, fix the order-dependent test. Required checks on `main` need the owner's go-ahead (a repository setting) | C-02, C-03, C-05, C-01 |
+| **EA-5** | Performance: batch the find-a-tutor privacy check; discovery pagination in SQL; matching ordered fairly beyond 300; foreign-key index migration; cache reference data; preflight warns when SQLite is not in WAL; sessions and cache off the SQLite file | P-01, P-04 to P-09, P-02/P-03 (code side) |
+| **EA-6** | Accessibility: account button fix upstream in `dot-ui` (all platforms) then synced; `/ops` ARIA; young-step AAA contrast; landmark names; 24 px targets; tutor Messages nav; Jetstream leftovers | A-01 to A-06, F-01, F-02 |
+| **EA-7** | Code quality on the money and booking path: FormRequests, split `BookingFlow`, one curricula/levels query, policy coverage map | Q-02 to Q-06 |
+| **EA-8** | Operations: error tracking and alerting to a person, uptime and cron-heartbeat alerts, restore drill recorded, deploy failure runbook | O-02, O-03, O-04 (with the owner) |
+| **EA-9** | Independent re-audit and final scorecard (brief Phase 12) | all |
+
+### Needs the owner (cannot be done from the repository)
+
+- **Host `.env`:** confirm `DOT_CRON_ESSENTIAL_ONLY`, `DB_JOURNAL_MODE=wal`, `DB_TRANSACTION_MODE=IMMEDIATE`, `SESSION_DRIVER`, `CACHE_STORE`, `DOTSSO_ENABLED=true` and `ecosystem.infodot.redeem_url` (P-02, P-03, S-04, S-06).
+- **Error tracking:** choose a provider and supply its DSN (for example Sentry), or name where alerts should reach you (O-02).
+- **Uptime and heartbeat:** an external uptime monitor on `/up` (R-47 owner step 17).
+- **Branch protection:** say whether CI may be made a required check on `main` (C-01).
+- **R-47 owner steps still open:** Postgres (3), SMTP (9), Paystack keys (10–11), admin and safeguarding officers (7), AI/TURN/VAPID (14–16), restore drill (17), legal and POPIA reviews (19–23), end-to-end paid journey (24) (F-04).
+
+### Decision for the owner before EA-1
+
+The owner's order keeps email and notification jobs running. Three paused Tutor jobs are not mail jobs but keep data correct:
+- `safety:expire-approvals`: guardian approvals expire;
+- `tutor:expire-marketplace-holds`: unpaid holds release their seats and slots;
+- `money:settle`: settlement.
+
+While they are paused, those records stay open indefinitely. EA-1 can add them to the essential list, or leave them paused as ordered.

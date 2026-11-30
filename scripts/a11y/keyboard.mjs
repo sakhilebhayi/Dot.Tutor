@@ -110,9 +110,10 @@ try {
             check('book: Enter opens the booking page', onBook, p.page.url().replace(BASE, ''));
             if (onBook) {
                 await reset(p.page);
-                const radio = await tabTo(p.page, /./, { tag: 'input' });
+                // The page now leads with a day picker (a radio group of days); Tab moves on to that day's times.
+                const radio = await tabTo(p.page, /^\d{1,2}:\d{2}/, { tag: 'input' });
                 const time = await p.page.evaluate(ACTIVE);
-                check('book: Tab reaches the first open time (a radio)', time.type === 'radio', label(time));
+                check('book: Tab reaches an open time (a radio)', time.type === 'radio', label(time));
                 await p.page.keyboard.press('ArrowRight'); await p.page.keyboard.press('Space');
                 const picked = await p.page.evaluate(() => document.querySelector('input[name=starts_at]:checked')?.value);
                 check('book: an arrow key and Space pick a time', !!picked, picked);
