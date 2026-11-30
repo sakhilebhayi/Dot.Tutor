@@ -152,7 +152,7 @@
 
         <aside class="st-stack">
             <x-td.panel title="Find a paper" id="pp-filters">
-                <form method="GET" action="{{ route('learning.past-papers.index') }}" role="search" class="st-form">
+                <form method="GET" action="{{ route('learning.past-papers.index') }}" role="search" aria-label="Filter past papers" class="st-form">
                     @if ($currentGrade)<input type="hidden" name="grade" value="{{ $currentGrade }}">@endif
                     <x-td.field label="Search" for="pp-q"><x-td.input type="search" name="q" id="pp-q" :value="$f['q'] ?? ''" maxlength="100" placeholder="Subject, year or paper" /></x-td.field>
                     <x-td.field label="Subject" for="pp-subject"><x-td.select name="subject" id="pp-subject" :value="$f['subject'] ?? null" placeholder="Any subject" :options="$subjectOptions" /></x-td.field>

@@ -260,6 +260,9 @@
     }
 
     .pp-jump {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
         margin-left: auto;
         font-size: var(--td-text-sm);
         color: var(--td-primary);

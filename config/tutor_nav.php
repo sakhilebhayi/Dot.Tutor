@@ -68,7 +68,7 @@ return [
                 ['label' => 'Requests and bookings', 'route' => 'teach.bookings', 'icon' => 'inbox', 'match' => ['teach.bookings*', 'sessions.*']],
                 ['label' => 'Calendar', 'route' => ['teach.calendar', 'tutor.availability.index'], 'icon' => 'calendar', 'match' => ['teach.calendar*', 'tutor.availability.*']],
                 ['label' => 'Students', 'route' => 'teach.students', 'icon' => 'users', 'match' => 'teach.students*'],
-                ['label' => 'Messages', 'route' => 'messages.index', 'icon' => 'message-square', 'match' => 'messages.*'],
+                ['label' => 'Messages', 'route' => ['messages.index', 'safety.conversations.index'], 'icon' => 'message-square', 'match' => ['messages.*', 'safety.conversations.*']],
             ],
         ],
         [

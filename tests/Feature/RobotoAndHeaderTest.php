@@ -116,9 +116,9 @@ class RobotoAndHeaderTest extends TestCase
         $this->assertGreaterThanOrEqual(1, substr_count($bar[0], '<a '));
     }
 
-    public function test_the_shared_assets_match_dot_ui_061_and_the_drift_manifest_lists_them(): void
+    public function test_the_shared_assets_match_dot_ui_062_and_the_drift_manifest_lists_them(): void
     {
-        $this->assertStringContainsString('0.6.1', (string) file_get_contents(base_path('dot-ui/VERSION')));
+        $this->assertStringContainsString('0.6.2', (string) file_get_contents(base_path('dot-ui/VERSION'))); // 0.6.2: account button name (EA audit A-01)
         $manifest = (string) file_get_contents(base_path('dot-ui/MANIFEST.sha256'));
         foreach (['public/dot-ui/css/dot-header.css', 'public/dot-ui/css/dot-ui.min.css', 'public/dot-ui/js/dot-nav.js', 'public/dot-ui/js/dot-ui.min.js', 'public/dot-ui/js/dot-search-results.js', 'public/dot-ui/css/dot-roboto.css'] as $file) {
             $this->assertStringContainsString($file, $manifest);

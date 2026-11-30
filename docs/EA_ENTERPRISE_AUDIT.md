@@ -244,6 +244,17 @@ The rest are model and relation type-inference gaps (`method.nonObject` 82, `nul
 - **P-06:** indexes on all 122 foreign keys that had none, derived from the live schema. After it, 288 of 288 are covered; rollback removes exactly those indexes.
 - **P-08:** `User::hasActiveGuardianLinks()` is memoised per request, replacing 4 identical queries.
 - **P-02/P-03:** preflight now names the SQLite journal mode and transaction mode, and warns when sessions or cache sit on the SQLite file. Changing them is a host `.env` setting. | P-01, P-04, P-05, P-06, P-08; P-02/P-03 made visible. **Needs the owner:** on the host set `DB_JOURNAL_MODE=wal`, `DB_TRANSACTION_MODE=IMMEDIATE`, `SESSION_DRIVER=file`, `CACHE_STORE=file`. Open: P-07 (caching reference data, low), P-09 (ops counts, low) |
+| EA-5 deploy | — | Deployed 2026-11-30 16:55 UTC (run 46465890289; backup 46465561797, verify 46465754740). Production preflight: 49 migrations applied, none pending, so the index migration ran. Live checks pass | |
+| EA-6 | this PR | Accessibility, kept inside the Reading Room system (tokens only):
+- **A-01:** shared `dot-ui` 0.6.2 (local package, commit 027d195). The account button's name is now hidden `.dh-sr` text inside it instead of an `aria-label`, in Blade, static and Vue, with parity tests green. Synced into Tutor. Other platforms get it on their next `dot-ui` sync.
+- **A-02:** `role="img"` on the focusable `/ops` chart bars.
+- **A-03:** the young step's "Ctrl K" hint takes the search pill's own ink (`--dsr-pill-ink`, about 15:1).
+- **A-04:** search and filter forms named; duplicate region names on earnings, students and studio attempts renamed.
+- **A-05:** 24 px breadcrumb targets, the past-papers "Filter papers" link, and young-step slot chips at the young control height.
+- **A-06:** Jetstream section titles are `h2`.
+- **F-01:** the tutor nav "Messages" item now falls back to `safety.conversations.index`.
+
+**Re-sweep, 928 states:** 838 → 12 states with a serious violation. The last 12 (dark-theme young hint) were fixed and re-swept: 0. No horizontal scroll. Small targets: 72 → 18 states, which leaves only links inside sentences (the audit chain-check line and photo credits; WCAG 2.5.8 inline exception) plus the young slot chips, now fixed. Keyboard 184/184 (all six journeys), reduced motion 22/22. | A-01 to A-06, F-01. **F-02 is not a defect:** both Jetstream views are reachable only when the feature that registers their route is on (`hasApiFeatures()`, Fortify email verification). **F-05 is not a defect:** the "APP_URL is a local address" line came from the CI gate's localhost smoke job; the deploy job itself passes `APP_URL` |
 | EA-2/EA-3 deploy | — | Deployed together 2026-11-30 15:40 UTC (run 46452512774; backup 46452196058, verify 46452346366, 147 tables). The deploy workflow always deploys the tip of `main`, and both were already merged. Live: `/up` 200, `/login` → `/sso/login` → InfoDot `/oauth/authorize`, `security.txt` 200, a foreign Host header never reaches the app (the web server answers 301) | |
 
 New finding while checking the deploy log: preflight passes `APP_URL https://tutor.infodot.co.za`, but the booking-readiness line in the same run says "APP_URL is a local address". **F-05 (Low):** a contradictory preflight message, to check in EA-7.

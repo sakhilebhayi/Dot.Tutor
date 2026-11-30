@@ -54,7 +54,7 @@
         @if ($attempts->isEmpty())
             <div class="p-5"><p class="m-0 text-td-ink-2">No submitted attempts yet. Your own test attempts do not count.</p></div>
         @else
-            <x-td.table caption="Submitted attempts" caption-hidden dense stack>
+            <x-td.table caption="Attempt list" caption-hidden dense stack>
                 <thead><tr><th scope="col">Learner</th><th scope="col">Submitted</th><th scope="col" class="is-num" data-stack="key">Score</th><th scope="col">Result</th></tr></thead>
                 <tbody>
                     @foreach ($attempts as $at)

@@ -66,3 +66,23 @@ html {
     outline: 2.5px solid var(--td-focus);
     outline-offset: 1px;
 }
+
+/* EA audit A-05 (WCAG 2.5.8): breadcrumb links are separate targets, not links inside a sentence; at 14px they were
+   22px tall. Unlayered, like the rest of this file. */
+nav[aria-label='Breadcrumb'] .td-link {
+    display: inline-block;
+    min-height: 24px;
+    padding-block: 2px;
+}
+
+/* EA audit A-03: the shared search's "Ctrl K" hint reads 5.4:1 on the young step, which is held to AAA (7:1). It sits on
+   the search pill, which stays light in both themes, so it takes the pill's own ink (about 15:1), not the page ink. */
+[data-td-step='young'] .dsr-kbd {
+    color: var(--dsr-pill-ink);
+}
+
+
+/* EA audit A-05: open-time chips are 36px for standard learners; the young step's targets are 44px or more. */
+[data-td-step='young'] .st-slotchip {
+    min-height: var(--td-control-h);
+}

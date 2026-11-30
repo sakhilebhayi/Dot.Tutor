@@ -12,7 +12,7 @@
 
 <div class="st-stack">
     {{-- Plain words in, form filled out. --}}
-    <form method="GET" action="{{ $selfRoute }}" class="st-slip" role="search">
+    <form method="GET" action="{{ $selfRoute }}" class="st-slip" role="search" aria-label="Choose what to change">
         <label class="st-slip__label" for="need">{{ __('academic.onboarding.describe_label') }}</label>
         <div class="st-slip__row">
             <x-td.input name="need" :value="$need" maxlength="500" placeholder="{{ __('academic.onboarding.describe_hint') }}" autocomplete="off" />
