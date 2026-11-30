@@ -46,4 +46,25 @@ class EssentialCronTest extends TestCase
         config(['dot_cron.essential_only' => true]);
         $this->artisan('dot:cron-status')->expectsOutputToContain('ON (non-email jobs paused)')->assertSuccessful();
     }
+
+    public function test_tutor_notification_safeguarding_and_record_keeping_jobs_keep_running(): void
+    {
+        config(['dot_cron.essential_only' => true]);
+        $schedule = app(Schedule::class);
+        EssentialCron::apply($schedule);
+
+        $running = collect($schedule->events())
+            ->filter(fn ($event) => EssentialCron::isEssential($event))
+            ->map(fn ($event) => trim(preg_replace('/^.*artisan[\'"]?\s+/', '', (string) $event->command)))
+            ->values();
+
+        foreach (['comms:deliver', 'comms:reminders', 'safety:escalate-incidents', 'safety:expire-approvals', 'tutor:expire-marketplace-holds', 'money:settle'] as $command) {
+            $this->assertTrue($running->contains(fn (string $c) => str_starts_with($c, $command)), "{$command} must keep running under essential-only.");
+        }
+
+        // Everything else stays paused, as the owner ordered.
+        foreach (['money:reconcile', 'money:draft-payouts', 'comms:prune', 'classroom:sweep', 'tutor:publish-metrics', 'ai:purge-interactions'] as $command) {
+            $this->assertFalse($running->contains(fn (string $c) => str_starts_with($c, $command)), "{$command} must stay paused.");
+        }
+    }
 }
