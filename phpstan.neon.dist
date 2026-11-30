@@ -1,5 +1,9 @@
 includes:
     - vendor/larastan/larastan/extension.neon
+    # EA-4 (docs/EA_ENTERPRISE_AUDIT.md): the 469 errors present on 2026-11-30, mostly Larastan model-type inference
+    # gaps. Spot-checked high-risk groups were guarded upstream. CI fails on any NEW error; fixing an old one shrinks
+    # this file (regenerate with --generate-baseline).
+    - phpstan-baseline.neon
 
 parameters:
     paths:

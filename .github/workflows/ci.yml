@@ -212,6 +212,43 @@ jobs:
           PGPASSWORD: postgres
         run: scripts/ops/upgrade-rehearsal.sh --pgsql
 
+  # EA-4 (docs/EA_ENTERPRISE_AUDIT.md): static analysis cannot get worse (phpstan-baseline.neon holds the 469 errors of
+  # 2026-11-30 and shrinks as they are fixed), and a known advisory in a dependency fails the build.
+  static-and-audit:
+    name: Static analysis and dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer:v2
+          coverage: none
+          extensions: ${{ env.PHP_EXTENSIONS }}
+
+      - name: Prepare environment
+        run: cp .env.example .env
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: PHPStan (level 5, no new errors)
+        run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=2G --error-format=github
+
+      - name: Composer audit
+        run: composer audit --locked --no-interaction
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: npm audit (high and critical)
+        run: npm audit --audit-level=high
+
   js:
     name: JS (tests, build, manifest)
     runs-on: ubuntu-latest

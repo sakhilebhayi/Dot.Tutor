@@ -1,0 +1,23 @@
+# EA-4 (docs/EA_ENTERPRISE_AUDIT.md): weekly dependency updates, security updates as they are published. Each PR runs
+# the full CI (both databases, static analysis and dependency audit) before anyone merges it.
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      laravel-and-symfony:
+        patterns: ["laravel/*", "symfony/*"]
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly

@@ -1,0 +1,2263 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method App\\Actions\\Jetstream\\CreateTeam\:\:create\(\) should return App\\Models\\Team but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Actions/Jetstream/CreateTeam.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed, Closure\(App\\Models\\Team\)\: void given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Actions/Jetstream/DeleteUser.php
+
+		-
+			message: '#^Parameter \#1 \$invitation of class Laravel\\Jetstream\\Mail\\TeamInvitation constructor expects Laravel\\Jetstream\\TeamInvitation, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Actions/Jetstream/InviteTeamMember.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Actions/Jetstream/RemoveTeamMember.php
+
+		-
+			message: '#^Comparison operation "\>\=" between int\<80300, 80599\> and 80300 is always true\.$#'
+			identifier: greaterOrEqual.alwaysTrue
+			count: 1
+			path: app/Console/Commands/TutorPreflight.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-empty\-string and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Console/Commands/TutorPreflight.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between non\-empty\-string and '''' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Console/Commands/TutorPreflight.php
+
+		-
+			message: '#^PHPDoc tag @var with type array\<string, array\<string, array\<string, list\<array\{string, list\<string\>\}\|string\>\>\>\> is not subtype of native type array\{''Numbers, operations…'', ''Patterns, functions…'', ''Space and shape …'', ''Measurement'', ''Data handling''\}\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: app/Domain/Academic/Data/topics.php
+
+		-
+			message: '#^Anonymous function should return array\{id\: int, name\: string, children\: Illuminate\\Support\\Collection\<int, array\{id\: mixed, name\: mixed\}\>\} but returns array\{id\: int, name\: string, children\: Illuminate\\Support\\Collection\<int, array\{id\: int, name\: string\}\>\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Academic/Http/Controllers/StructureController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Domain/Academic/Services/NeedParser.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Academic/Translations.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name_en" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Ai/Guardrails/LearnerContextResolver.php
+
+		-
+			message: '#^Offset ''rejected_detail'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Domain/Ai/Http/Controllers/TranslationAssistController.php
+
+		-
+			message: '#^Offset ''language_note'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Ai/Models/AiInteraction.php
+
+		-
+			message: '#^Offset ''safety_note'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Ai/Models/AiInteraction.php
+
+		-
+			message: '#^Offset ''subject_id'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Ai/Models/AiInteraction.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{0\?\: int\<1, max\>\}\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Domain/Ai/Models/AiInteraction.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{subject_id\: null\}\) to function array_filter contains falsy values only, the result will always be an empty array\.$#'
+			identifier: arrayFilter.alwaysEmpty
+			count: 1
+			path: app/Domain/Ai/Models/AiInteraction.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Domain/Ai/Seams/LearningRecords.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Learning\\Models\\LibraryResource\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Ai/Seams/LearningRecords.php
+
+		-
+			message: '#^Binary operation "\+" between string\|null and array\{rejected_detail\: string\|null\} results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Domain/Ai/Services/AiGateway.php
+
+		-
+			message: '#^Binary operation "\+" between string\|null and array\{\}\|array\{safety_note\?\: string, language_note\?\: non\-falsy\-string\} results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Domain/Ai/Services/AiGateway.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments int, array\{\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Domain/Ai/Services/NeedAssistant.php
+
+		-
+			message: '#^Offset ''grade_or_level'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Ai/Services/NeedAssistant.php
+
+		-
+			message: '#^Offset ''levels'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Ai/Services/NeedAssistant.php
+
+		-
+			message: '#^Offset ''result'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Ai/Services/NeedAssistant.php
+
+		-
+			message: '#^Offset ''subjects'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Ai/Services/NeedAssistant.php
+
+		-
+			message: '#^Offset ''subjects'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Ai/Services/NeedAssistant.php
+
+		-
+			message: '#^Offset ''teaching_languages'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Ai/Services/NeedAssistant.php
+
+		-
+			message: '#^Offset ''teaching_languages'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Ai/Services/NeedAssistant.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{'''', '''', ''''\}\) to function array_filter contains falsy values only, the result will always be an empty array\.$#'
+			identifier: arrayFilter.alwaysEmpty
+			count: 1
+			path: app/Domain/Ai/Services/NeedAssistant.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 1
+			path: app/Domain/Ai/Services/NeedAssistant.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Domain/Ai/Services/NeedAssistant.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Ai/Services/StudentAssistant.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 1
+			path: app/Domain/Ai/Services/StudentAssistant.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Domain/Ai/Services/StudentAssistant.php
+
+		-
+			message: '#^Offset ''value'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Ai/Services/StudentAssistant.php
+
+		-
+			message: '#^Parameter \#1 \$type of method App\\Domain\\Ai\\Services\\StudentAssistant\:\:formatKey\(\) expects App\\Domain\\Learning\\Enums\\QuestionType, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Ai/Services/StudentAssistant.php
+
+		-
+			message: '#^Parameter \#1 \$type of method App\\Domain\\Ai\\Services\\StudentAssistant\:\:formatResponse\(\) expects App\\Domain\\Learning\\Enums\\QuestionType, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Ai/Services/StudentAssistant.php
+
+		-
+			message: '#^Offset ''translation'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Domain/Ai/Services/TranslationAssistant.php
+
+		-
+			message: '#^Binary operation "\+" between string\|null and array\{drafts_saved\: int, drafts_skipped\: int\} results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Domain/Ai/Services/TutorAssistant.php
+
+		-
+			message: '#^Call to function is_array\(\) with string\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: app/Domain/Ai/Services/TutorAssistant.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Domain/Ai/Services/TutorAssistant.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Ai/Services/TutorAssistant.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Classroom/Http/Controllers/ClassroomPageController.php
+
+		-
+			message: '#^Cannot call method diffInSeconds\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Classroom/Models/AttendanceSpan.php
+
+		-
+			message: '#^Cannot call method gt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Classroom/Models/ClassroomAttendee.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Classroom/Seams/LearningFollowUpAssigner.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Classroom/Services/AfterLesson.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Classroom/Services/AfterLesson.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>role" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Classroom/Services/AfterLesson.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>user" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Classroom/Services/AfterLesson.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Classroom/Services/ClassroomChat.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Comms/Calendar/LessonCalendar.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Domain/Comms/Calendar/LessonCalendar.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Comms/Calendar/LessonCalendar.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Http\\Request\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Comms/Inbox.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between int\<0, max\> and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Comms/Listeners/AccountNotifications.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: app/Domain/Comms/Listeners/BookingEventsObserver.php
+
+		-
+			message: '#^Cannot access property \$timestamp on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Comms/Listeners/ClassroomNotifications.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>timestamp" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Comms/Listeners/ClassroomNotifications.php
+
+		-
+			message: '#^Cannot access property \$timestamp on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Comms/Listeners/CommunityNotifications.php
+
+		-
+			message: '#^Cannot access property \$timestamp on string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Domain/Comms/Listeners/LearningNotifications.php
+
+		-
+			message: '#^Parameter \#1 \$at of method App\\Domain\\Comms\\Messenger\:\:when\(\) expects Carbon\\CarbonInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Comms/Listeners/LearningNotifications.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Domain/Comms/Listeners/LearningNotifications.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\ResourceStatus\:\:Published will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Comms/Listeners/LearningNotifications.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\ResourceStatus\:\:TakenDown will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Comms/Listeners/LearningNotifications.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Comms/Listeners/LearningNotifications.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>timestamp" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Domain/Comms/Listeners/LearningNotifications.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Comms/Messenger.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>quiet_enabled" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Comms/QuietHours.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>quiet_end" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Comms/QuietHours.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>quiet_start" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Comms/QuietHours.php
+
+		-
+			message: '#^Cannot access property \$timestamp on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Comms/Reminders.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Comms/Reminders.php
+
+		-
+			message: '#^Parameter \#1 \$at of method App\\Domain\\Comms\\Messenger\:\:when\(\) expects Carbon\\CarbonInterface, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Comms/Reminders.php
+
+		-
+			message: '#^Call to function method_exists\(\) with NunoMaduro\\Collision\\Adapters\\Laravel\\ExceptionHandler and ''renderable'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Domain/Comms/TutorCommsServiceProvider.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Community/Http/Controllers/GroupController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Domain/Community/Http/Controllers/GroupController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Community\\Models\\TaskAssignee\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Community/Http/Controllers/GroupController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),mixed\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Community/Http/Controllers/GroupController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Community/Http/Controllers/ModerationController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Community/Http/Controllers/PostController.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\Community\\Models\\Post\:\:\$replies_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Community/Http/Controllers/RoomController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Community/Http/Controllers/RoomController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Community/Http/Controllers/RoomController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Domain\\Community\\Models\\Post\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Community/Http/Controllers/RoomController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Domain\\Learning\\Models\\LibraryResource\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Community/Http/Controllers/RoomController.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Community/Http/Controllers/RoomController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Domain/Community/Http/Controllers/TutorRoomController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Domain/Community/Models/Room.php
+
+		-
+			message: '#^Cannot call method addMinutes\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Community/Models/StudySession.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Community/Models/StudySession.php
+
+		-
+			message: '#^Cannot call method setTimezone\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Community/Models/StudySession.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Community/Services/Posts.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Community/Services/Posts.php
+
+		-
+			message: '#^Call to function is_array\(\) with string will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Domain/Community/Services/Recommendations.php
+
+		-
+			message: '#^Method App\\Domain\\Community\\Services\\Recommendations\:\:coursesFor\(\) should return Illuminate\\Support\\Collection\<int, array\{course\: App\\Domain\\Learning\\Models\\Course, reasons\: list\<array\{text\: string, met\: bool\}\>\}\> but returns Illuminate\\Support\\Collection\<int, array\{course\: App\\Domain\\Learning\\Models\\Course, score\: 0\|1\|2\|3\|4\|5\|6, reasons\: array\{array\{text\: ''Level not stated''\|''Made for this level'', met\: bool\}, array\{text\: ''Curriculum not…''\|''Follows this…'', met\: bool\}, array\{text\: non\-falsy\-string, met\: bool\}\}\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Community/Services/Recommendations.php
+
+		-
+			message: '#^Method App\\Domain\\Community\\Services\\Recommendations\:\:viewerLanguages\(\) should return Illuminate\\Support\\Collection\<int, string\> but returns Illuminate\\Support\\Collection\<int, non\-falsy\-string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Community/Services/Recommendations.php
+
+		-
+			message: '#^Offset ''code'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Community/Services/Recommendations.php
+
+		-
+			message: '#^Property App\\Domain\\Academic\\Support\\LearnerLanguagePreferences\:\:\$teaching \(list\<string\>\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Domain/Community/Services/Recommendations.php
+
+		-
+			message: '#^Property App\\Domain\\Academic\\Support\\LearnerLanguagePreferences\:\:\$understands \(list\<string\>\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: app/Domain/Community/Services/Recommendations.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Community/Services/Recommendations.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\Community\\Models\\Post\:\:\$last_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Community/Services/Rooms.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\Community\\Models\\Post\:\:\$open_q\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Community/Services/Rooms.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\Community\\Models\\Post\:\:\$resolved_q\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Community/Services/Rooms.php
+
+		-
+			message: '#^Method App\\Domain\\Community\\Services\\Rooms\:\:hub\(\) should return Illuminate\\Support\\Collection\<int, array\{offering\: App\\Domain\\Academic\\Models\\SubjectOffering, room\: App\\Domain\\Community\\Models\\Room\|null, open_questions\: int, resolved_questions\: int, last_activity_at\: mixed, is_profile_subject\: bool\}\> but returns Illuminate\\Support\\Collection\<int, array\{offering\: App\\Domain\\Academic\\Models\\SubjectOffering, room\: App\\Domain\\Community\\Models\\Room\|null, open_questions\: int, resolved_questions\: int, last_activity_at\: mixed, is_profile_subject\: bool\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Community/Services/Rooms.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Community/Services/StudyGroups.php
+
+		-
+			message: '#^Parameter \#1 \$date of static method Carbon\\CarbonImmutable\:\:instance\(\) expects DateTimeInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Community/Services/StudyGroups.php
+
+		-
+			message: '#^Call to function method_exists\(\) with NunoMaduro\\Collision\\Adapters\\Laravel\\ExceptionHandler and ''renderable'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Domain/Community/TutorCommunityServiceProvider.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Integration/Adapters/Marketplace/SafetyGuardianApprovals.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>amount_minor" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Integration/Listeners/RecordRefund.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>ended_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Integration/Purchasables/SeatPurchasable.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Integration/Purchasables/SeatPurchasable.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Domain\\Learning\\Enums\\CourseStatus\:\:Published will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Domain/Integration/Purchasables/SellablePurchasable.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Domain\\Learning\\Enums\\ResourceStatus\:\:Published will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Domain/Integration/Purchasables/SellablePurchasable.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Domain/Learning/Http/Controllers/AssessmentController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Learning\\Models\\Assignment\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/AssessmentController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Learning\\Models\\Attempt\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/AssessmentController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/AttemptController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Domain/Learning/Http/Controllers/AttemptController.php
+
+		-
+			message: '#^Call to function abort_unless\(\) with false and 404 will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/CatalogueController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\CourseStatus\:\:Published will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/CatalogueController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/CertificateController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/CertificateController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Learning\\Models\\Certificate\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/CertificateController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 5
+			path: app/Domain/Learning/Http/Controllers/CourseStudioController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/CourseStudioController.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domain\\Learning\\Enums\\LessonType\:\:Image is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/CourseStudioController.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domain\\Learning\\Enums\\LessonType\:\:Slides is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/CourseStudioController.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domain\\Learning\\Enums\\LessonType\:\:Video is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/CourseStudioController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Learning\\Models\\Course\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/CourseStudioController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Domain\\Learning\\Enums\\CourseStatus\:\:Published will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/CourseStudioController.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/CourseStudioController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/FlashcardController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Domain/Learning/Http/Controllers/LearnController.php
+
+		-
+			message: '#^Offset ''course'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/LearnController.php
+
+		-
+			message: '#^Offset ''materials'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/LearnController.php
+
+		-
+			message: '#^Call to function abort_unless\(\) with false and 404 will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: app/Domain/Learning/Http/Controllers/LibraryController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 5
+			path: app/Domain/Learning/Http/Controllers/LibraryController.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Domain/Learning/Http/Controllers/LibraryController.php
+
+		-
+			message: '#^Result of \|\| is always false\.$#'
+			identifier: booleanOr.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/LibraryController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\QualityTier\:\:OfficiallySourced will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/LibraryController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\QualityTier\:\:Reviewed will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/LibraryController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\ResourceStatus\:\:PendingReview will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/LibraryController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\ResourceStatus\:\:Published will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: app/Domain/Learning/Http/Controllers/LibraryController.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/LibraryController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/LibraryController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Domain/Learning/Http/Controllers/LibraryModerationController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Domain/Learning/Http/Controllers/PastPaperController.php
+
+		-
+			message: '#^Cannot call method attribution\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/PastPaperController.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Domain/Learning/Http/Controllers/PastPaperController.php
+
+		-
+			message: '#^Cannot call method position\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/PastPaperController.php
+
+		-
+			message: '#^Cannot call method shortLabel\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/PastPaperController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Domain\\Learning\\Models\\PastPaper\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Http/Controllers/PastPaperController.php
+
+		-
+			message: '#^Offset ''publisher'' on array\{publisher\: string, grade\: int, subject_label\: string, variant\?\: string\|null, year\: int, session\: string, paper_number\?\: int\|null, kind\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Learning/Library/PastPaperCatalogue.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\CourseStatus\:\:Published will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Models/Course.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 2
+			path: app/Domain/Learning/Models/CourseVersion.php
+
+		-
+			message: '#^Offset ''sections'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 2
+			path: app/Domain/Learning/Models/CourseVersion.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\ResourceStatus\:\:Published will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Models/LibraryResource.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\ResourceStatus\:\:TakenDown will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Models/LibraryResource.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Learning/Models/Question.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,string\>\:\:map\(\) expects callable\(string, 0\)\: array\{key\: mixed, text\: mixed\}, Closure\(array\)\: array\{key\: mixed, text\: mixed\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Learning/Models/Question.php
+
+		-
+			message: '#^Argument of an invalid type string supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: app/Domain/Learning/Services/AttemptService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Learning/Services/AttemptService.php
+
+		-
+			message: '#^Cannot call method copy\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Services/AttemptService.php
+
+		-
+			message: '#^Offset ''value'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Learning/Services/AttemptService.php
+
+		-
+			message: '#^Parameter \#1 \$value of function collect expects Illuminate\\Contracts\\Support\\Arrayable\<\(int\|string\), mixed\>\|iterable\<\(int\|string\), mixed\>\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Domain/Learning/Services/AttemptService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\AssessmentKind\:\:Practice will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 3
+			path: app/Domain/Learning/Services/AttemptService.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 1
+			path: app/Domain/Learning/Services/CourseAccess.php
+
+		-
+			message: '#^Offset ''materials'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Learning/Services/CourseAccess.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 2
+			path: app/Domain/Learning/Services/CourseAccess.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\CourseStatus\:\:Archived will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/CourseAccess.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\CourseStatus\:\:Published will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: app/Domain/Learning/Services/CourseAccess.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domain\\Learning\\Enums\\LessonType\:\:Document is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domain\\Learning\\Enums\\LessonType\:\:Image is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domain\\Learning\\Enums\\LessonType\:\:Practice is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domain\\Learning\\Enums\\LessonType\:\:Quiz is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domain\\Learning\\Enums\\LessonType\:\:Slides is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domain\\Learning\\Enums\\LessonType\:\:Text is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domain\\Learning\\Enums\\LessonType\:\:Video is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domain\\Learning\\Enums\\LessonType\:\:VideoUrl is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Method App\\Domain\\Learning\\Services\\CoursePublisher\:\:quizProblem\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{\}\) to function array_values is empty, call has no effect\.$#'
+			identifier: arrayValues.empty
+			count: 2
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{\}\|string\) to function array_filter is empty, call has no effect\.$#'
+			identifier: arrayFilter.empty
+			count: 3
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Learning\\Models\\CourseMaterial\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Learning\\Models\\CourseSection\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Learning\\Models\\Lesson\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Domain\\Learning\\Enums\\AssessmentKind\:\:CourseQuiz will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between 0 and 0 will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\Learning\\Models\\LessonProgress\:\:\$course_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Learning/Services/DatabaseProgressFeed.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\Learning\\Models\\LessonProgress\:\:\$course_title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Learning/Services/DatabaseProgressFeed.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Learning/Services/DatabaseProgressFeed.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Domain/Learning/Services/DatabaseProgressFeed.php
+
+		-
+			message: '#^Parameter \#1 \$array of function usort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Services/DatabaseProgressFeed.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function usort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Services/DatabaseProgressFeed.php
+
+		-
+			message: '#^Property App\\Domain\\Learning\\Services\\LibraryService\:\:\$entitlements is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Domain/Learning/Services/LibraryService.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 2
+			path: app/Domain/Learning/Services/LibraryService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Domain\\Learning\\Enums\\ResourceLicence\:\:OfficialSource will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Domain/Learning/Services/LibraryService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Domain\\Learning\\Enums\\ResourceStatus\:\:Published will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Domain/Learning/Services/LibraryService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\QualityTier\:\:OfficiallySourced will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/LibraryService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\ResourceStatus\:\:Published will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: app/Domain/Learning/Services/LibraryService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\ResourceStatus\:\:TakenDown will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/LibraryService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Domain\\Learning\\Enums\\ResourceType\:\:PastPaper will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/LibraryService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Domain/Learning/Services/LibraryService.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\{key\: string, text\: string\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Domain/Learning/Services/Marker.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domain\\Learning\\Enums\\QuestionType\:\:MultiSelect is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/Marker.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domain\\Learning\\Enums\\QuestionType\:\:Numeric is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/Marker.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domain\\Learning\\Enums\\QuestionType\:\:ShortText is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/Marker.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Domain\\Learning\\Enums\\QuestionType\:\:SingleChoice is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/Marker.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Domain/Learning/Services/Marker.php
+
+		-
+			message: '#^Offset ''accepted'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Learning/Services/Marker.php
+
+		-
+			message: '#^Offset ''key'' on array\{key\: string, text\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Learning/Services/Marker.php
+
+		-
+			message: '#^Offset ''key'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Learning/Services/Marker.php
+
+		-
+			message: '#^Offset ''keys'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Learning/Services/Marker.php
+
+		-
+			message: '#^Offset ''text'' on array\{key\: string, text\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Learning/Services/Marker.php
+
+		-
+			message: '#^Parameter \#2 \$key of method App\\Domain\\Learning\\Services\\Marker\:\:numericMatches\(\) expects array, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Learning/Services/Marker.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/Marker.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Services/MasteryCalculator.php
+
+		-
+			message: '#^Parameter \#1 \$array of function usort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Services/MasteryCalculator.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function usort contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Services/MasteryCalculator.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Learning/Services/MasteryCalculator.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Services/ProgressService.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 1
+			path: app/Domain/Learning/Services/ProgressService.php
+
+		-
+			message: '#^Method App\\Domain\\Learning\\Services\\ProgressService\:\:issueCertificate\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Domain/Learning/Services/ProgressService.php
+
+		-
+			message: '#^Offset ''course'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Learning/Services/ProgressService.php
+
+		-
+			message: '#^Offset ''sections'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Domain/Learning/Services/ProgressService.php
+
+		-
+			message: '#^Offset ''sections'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Learning/Services/ProgressService.php
+
+		-
+			message: '#^Property App\\Domain\\Learning\\Services\\ProgressService\:\:\$access is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Domain/Learning/Services/ProgressService.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: app/Domain/Learning/Services/ProgressService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Domain\\Learning\\Enums\\CourseStatus\:\:Published will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Domain/Learning/Services/ProgressService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and App\\Domain\\Learning\\Enums\\CompletionRule\:\:AllLessonsAndQuizzes will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Services/ProgressService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and null will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: app/Domain/Learning/Services/ProgressService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: app/Domain/Learning/Services/ProgressService.php
+
+		-
+			message: '#^Cannot call method getTimestamp\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Services/SpacedRepetition.php
+
+		-
+			message: '#^Cannot call method lte\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Services/SpacedRepetition.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 5
+			path: app/Domain/Learning/Support/CoursePresenter.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Learning/Support/CoursePresenter.php
+
+		-
+			message: '#^Offset ''course'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 7
+			path: app/Domain/Learning/Support/CoursePresenter.php
+
+		-
+			message: '#^Offset ''sections'' on string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Learning/Support/CoursePresenter.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Learning\\Models\\CourseMaterial\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Support/CoursePresenter.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Learning\\Models\\CourseVersion\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Support/CoursePresenter.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Learning\\Models\\Lesson\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Support/CoursePresenter.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: app/Domain/Learning/Support/CoursePresenter.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Learning/Support/CoursePresenter.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Domain/Marketplace/Http/Controllers/Web/MarketplacePageController.php
+
+		-
+			message: '#^Call to function method_exists\(\) with NunoMaduro\\Collision\\Adapters\\Laravel\\ExceptionHandler and ''renderable'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Domain/Marketplace/Providers/TutorMarketplaceServiceProvider.php
+
+		-
+			message: '#^Method App\\Domain\\Marketplace\\Services\\BookingFlow\:\:paymentDeadline\(\) should return Illuminate\\Support\\Carbon but returns Carbon\\Carbon\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Marketplace/Services/BookingFlow.php
+
+		-
+			message: '#^Parameter \#2 \$start of method App\\Services\\Scheduling\\BookingService\:\:learnerBusy\(\) expects Illuminate\\Support\\Carbon, Carbon\\Carbon given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Marketplace/Services/BookingFlow.php
+
+		-
+			message: '#^Parameter \#3 \$end of method App\\Services\\Scheduling\\BookingService\:\:learnerBusy\(\) expects Illuminate\\Support\\Carbon, Carbon\\CarbonInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Marketplace/Services/BookingFlow.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between int\<0, max\> and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/Domain/Marketplace/Services/BookingFlow.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>cancellation_notice_hours" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Marketplace/Services/BookingFlow.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Marketplace/Services/BookingFlow.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>late_cancellation_refund_percent" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Marketplace/Services/BookingFlow.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>tutor_offering_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Marketplace/Services/BookingFlow.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SessionRating\:\:\$a\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Marketplace/Services/MatchingService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SessionRating\:\:\$n\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Marketplace/Services/MatchingService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SessionRating\:\:\$pid\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Marketplace/Services/MatchingService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{array\{term\: string, weight\: float, value\: float, points\: float, note\: string\|null\}, array\{term\: string, weight\: float, value\: float, points\: float, note\: string\|null\}, array\{term\: string, weight\: float, value\: float, points\: float, note\: string\|null\}, array\{term\: string, weight\: float, value\: float, points\: float, note\: string\|null\}, array\{term\: string, weight\: float, value\: float, points\: float, note\: string\|null\}, array\{term\: string, weight\: float, value\: float, points\: float, note\: string\|null\}, array\{term\: string, weight\: float, value\: float, points\: float, note\: string\|null\}, array\{term\: string, weight\: float, value\: float, points\: float, note\: string\|null\}, \.\.\.\}\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Domain/Marketplace/Services/MatchingService.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\Money\\Ledger\\Models\\LedgerEntry\:\:\$c\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Domain/Money/Ledger/Ledger.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\Money\\Ledger\\Models\\LedgerEntry\:\:\$d\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Domain/Money/Ledger/Ledger.php
+
+		-
+			message: '#^Method App\\Domain\\Money\\Ledger\\Ledger\:\:trialBalance\(\) should return Illuminate\\Support\\Collection\<int, array\{account\: string, label\: string, nature\: string, debit_minor\: int, credit_minor\: int, balance_minor\: int\}\> but returns Illuminate\\Support\\Collection\<int, array\{account\: mixed, label\: string, nature\: ''asset''\|''expense''\|''liability''\|''revenue'', debit_minor\: int, credit_minor\: int, balance_minor\: int\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Money/Ledger/Ledger.php
+
+		-
+			message: '#^Method App\\Domain\\Money\\Ledger\\Ledger\:\:unbalancedJournals\(\) should return Illuminate\\Support\\Collection\<int, object\> but returns Illuminate\\Database\\Eloquent\\Collection\<int, App\\Domain\\Money\\Ledger\\Models\\LedgerEntry\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Money/Ledger/Ledger.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Money/Purchasables/BookingPurchasable.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Money/Services/Disputes.php
+
+		-
+			message: '#^Offset ''id'' on array\{type\: string, id\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Money/Services/Orders.php
+
+		-
+			message: '#^Offset ''type'' on array\{type\: string, id\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Money/Services/Orders.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\Money\\Models\\Earning\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Money/Services/Reconciliation.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>total" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Money/Services/Reconciliation.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Money/Services/Settlement.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments string, array\{App\\Domain\\Safety\\Enums\\ReportPriority\:\:Critical, App\\Domain\\Safety\\Enums\\ReportPriority\:\:High\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Domain/Ops/Guardian/GuardianSafety.php
+
+		-
+			message: '#^Cannot call method isChildSafety\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Ops/Guardian/GuardianSafety.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Ops/Guardian/GuardianSafety.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Domain/Ops/Guardian/GuardianSafety.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Ops/Guardian/GuardianSafety.php
+
+		-
+			message: '#^Cannot call method timezone\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Ops/Guardian/GuardianSafety.php
+
+		-
+			message: '#^Parameter \#1 \$at of method App\\Domain\\Ops\\Guardian\\GuardianSafety\:\:by\(\) expects Carbon\\CarbonInterface\|null, string given\.$#'
+			identifier: argument.type
+			count: 5
+			path: app/Domain/Ops/Guardian/GuardianSafety.php
+
+		-
+			message: '#^Parameter \#1 \$at of method App\\Domain\\Ops\\Guardian\\GuardianSafety\:\:by\(\) expects Carbon\\CarbonInterface\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Ops/Guardian/GuardianSafety.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Domain/Ops/Guardian/GuardianSafety.php
+
+		-
+			message: '#^Property App\\Domain\\Ops\\Guardian\\GuardianView\:\:\$guardians is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Domain/Ops/Guardian/GuardianView.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Ops/Http/Controllers/ContentController.php
+
+		-
+			message: '#^Cannot call method rank\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Domain/Ops/Http/Controllers/SafeguardingController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 2
+			path: app/Domain/Ops/Http/Controllers/SafeguardingController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Domain/Ops/Http/Controllers/UsersController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 2
+			path: app/Domain/Ops/Http/Controllers/UsersController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 4
+			path: app/Domain/Ops/Http/Controllers/VerificationController.php
+
+		-
+			message: '#^Offset ''reason'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Ops/Http/Controllers/VerificationController.php
+
+		-
+			message: '#^Instanceof between string and BackedEnum will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Domain/Perf/TutorInvariants.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/AccountController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Safety\\Models\\GuardianApproval\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/AccountController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$pivot\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Domain/Safety/Http/Controllers/ConversationController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/ConversationController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Safety\\Models\\Conversation\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/ConversationController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>role" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/ConversationController.php
+
+		-
+			message: '#^Call to an undefined method App\\Domain\\Safety\\Contracts\\GuardianApprovals\:\:decide\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/GuardianController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/GuardianInvitationController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/Operator/IncidentController.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/Operator/IncidentController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/Operator/IncidentController.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/Operator/IncidentController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Safety\\Models\\Report\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/Operator/IncidentController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/Operator/IntegrityController.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/Operator/IntegrityController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/Operator/IntegrityController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Domain/Safety/Http/Controllers/Operator/ModerationController.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/Operator/ModerationController.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/Operator/ModerationController.php
+
+		-
+			message: '#^Cannot call method rank\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Domain/Safety/Http/Controllers/Operator/ModerationController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/Operator/ModerationController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/Operator/ScreeningController.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/Operator/ScreeningController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Domain/Safety/Http/Controllers/Operator/ScreeningController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Http/Controllers/Operator/ScreeningController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Domain/Safety/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Domain/Safety/Listeners/GuardLegacyBookings.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Models/GuardianApproval.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Models/GuardianInvitation.php
+
+		-
+			message: '#^Cannot call method endOfDay\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Models/ScreeningCheck.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Services/AccountStanding.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Safety/Services/AgeResolver.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>birth_date" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Safety/Services/AgeResolver.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Safety/Services/GuardianDashboard.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Services/GuardianDashboard.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Domain/Safety/Services/GuardianDashboard.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Safety\\Models\\Conversation\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Safety/Services/GuardianDashboard.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Safety\\Models\\GuardianApproval\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Safety/Services/GuardianDashboard.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Safety\\Models\\Report\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Safety/Services/GuardianDashboard.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Services/Guardians.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Safety/Services/IntegrityCases.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Safety/Services/IntegrityCases.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: app/Domain/Safety/Services/Screening.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Domain/Safety/Support/Participants.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Security/Services/PersonalDataExport.php
+
+		-
+			message: '#^Anonymous function should return Illuminate\\Support\\Collection\<int, array\{value\: mixed, label\: mixed, group\: string, curriculum_id\: int\}\> but returns Illuminate\\Support\\Collection\<int, array\{value\: int, label\: string, group\: string, curriculum_id\: int\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Student/Http/Composers/FindComposer.php
+
+		-
+			message: '#^Anonymous function should return Illuminate\\Support\\Collection\<int, array\{value\: mixed, label\: mixed, group\: string\}\> but returns Illuminate\\Support\\Collection\<int, array\{value\: int, label\: string, group\: string\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Student/Http/Composers/LearningComposer.php
+
+		-
+			message: '#^Offset ''step'' on array\{profile\: App\\Domain\\Academic\\Models\\LearnerProfile\|null, level\: App\\Domain\\Academic\\Models\\AcademicLevel\|null, stage\: string\|null, stage_colour\: string\|null, onboarded\: bool, band\: string\|null, band_label\: string\|null, minor\: bool, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Student/Http/Controllers/BookController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>lesson_minutes" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Student/Http/Controllers/BookController.php
+
+		-
+			message: '#^Offset ''course'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Student/Http/Controllers/CoursesController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>cancellation_notice_hours" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Student/Http/Controllers/LessonController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>late_cancellation_refund_percent" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Student/Http/Controllers/LessonController.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Domain/Student/Services/LearnerAgenda.php
+
+		-
+			message: '#^Method App\\Domain\\Student\\Services\\LearnerAgenda\:\:workDue\(\) should return list\<array\{assignment\: App\\Domain\\Learning\\Models\\Assignment, title\: string, due_at\: Carbon\\CarbonInterface\|null, overdue\: bool\}\> but returns array\<int, array\{assignment\: App\\Domain\\Learning\\Models\\Assignment, title\: string, due_at\: string\|null, overdue\: bool\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Student/Services/LearnerAgenda.php
+
+		-
+			message: '#^Offset ''course'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Student/Services/LearnerAgenda.php
+
+		-
+			message: '#^Offset ''key'' on array\{key\: string, subject\?\: string, level\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Domain/Student/Services/NeedReader.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Domain/Student/Support/BookingWindow.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 4
+			path: app/Domain/Student/Support/ComingUp.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 2
+			path: app/Domain/Teach/Http/Controllers/BookingsController.php
+
+		-
+			message: '#^Instanceof between string and DateTimeInterface will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Domain/Teach/Http/Controllers/CalendarController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Domain/Teach/Http/Controllers/MaterialsController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Teach/Http/Controllers/OfferingsController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>price_minor" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Teach/Http/Controllers/OfferingsController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Teach/Services/EarningLabels.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>currency" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Teach/Services/Insights.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\TutorProfile\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Teach/Services/OnboardingProgress.php
+
+		-
+			message: '#^Method App\\Domain\\Teach\\Services\\StudentBook\:\:rows\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{id\: int, name\: string, completed\: int, upcoming\: int, next\: mixed, last\: mixed, courses\: int, has_note\: bool, \.\.\.\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Domain/Teach/Services/StudentBook.php
+
+		-
+			message: '#^Parameter \#1 \$collection of method Illuminate\\Pagination\\AbstractPaginator\<int,App\\Models\\User\>\:\:setCollection\(\) expects Illuminate\\Support\\Collection\<int, App\\Models\\User\>, Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Teach/Services/StudentBook.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Domain/Teach/TutorTeachServiceProvider.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Symfony\\Component\\HttpFoundation\\Response and ''getContent'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Http/Middleware/SecurityHeaders.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Team\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Team.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between numeric\-string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/TutorProfile.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between numeric\-string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/TutorSession.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$appends is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$appends\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Sso/TutorProvisioner.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Sso/TutorProvisioner.php
+
+		-
+			message: '#^Instanceof between string and App\\Domain\\Learning\\Enums\\CourseStatus will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Support/Search/TutorSearch.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Support/Search/TutorSearch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$profile_photo_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/ShellHeader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/ShellHeader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$infodot_team_uuid\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/ShellHeader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Support/ShellHeader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$personal_team\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/ShellHeader.php
