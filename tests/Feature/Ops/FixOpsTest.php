@@ -24,6 +24,12 @@ use Tests\TestCase;
  */
 class FixOpsTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->signedInRecently(); // operator trust and money actions need a recent sign-in (EA audit S-03, N-2)
+    }
+
     use BuildsCommunity, BuildsMoney {
         BuildsCommunity::makeUser insteadof BuildsMoney;
         BuildsCommunity::makeSubject insteadof BuildsMoney;

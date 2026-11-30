@@ -52,7 +52,10 @@ class HardeningEa3Test extends TestCase
         foreach (['ops.users.team.store', 'ops.users.team.update', 'ops.users.team.remove', 'ops.users.restrict', 'ops.users.age',
             'ops.users.guardian-links.revoke', 'money.api.ops.refunds.store', 'money.api.ops.credits.grant', 'money.api.ops.credits.revoke',
             'money.api.ops.payouts.paid', 'money.api.ops.payouts.transfer', 'money.api.ops.batches.store', 'money.api.ops.entitlements.gift',
-            'ops.payments.refund', 'ops.payments.release', 'ops.payments.disputes.outcome', 'ops.payouts.draft', 'ops.payouts.paid', 'ops.payouts.failed'] as $name) {
+            'ops.payments.refund', 'ops.payments.release', 'ops.payments.disputes.outcome', 'ops.payouts.draft', 'ops.payouts.paid', 'ops.payouts.failed',
+            // EA-9 N-2: the actions that grant trust (approving a qualification, a tutor's level or standing, a screening
+            // that clears someone to teach minors). Revoking and safeguarding responses stay fast on purpose.
+            'ops.verification.decide', 'ops.verification.level', 'ops.verification.standing', 'ops.safeguarding.screening.store', 'ops.safeguarding.screening.review'] as $name) {
             $this->assertContains('tutor.recent-auth:operator', app('router')->getRoutes()->getByName($name)?->gatherMiddleware() ?? [], $name);
         }
     }
