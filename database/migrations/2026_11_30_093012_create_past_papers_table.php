@@ -24,6 +24,7 @@ return new class extends Migration
             $table->string('session', 30);
             $table->unsignedTinyInteger('paper_number')->nullable();
             $table->string('kind', 20);
+            $table->char('paper_key', 40)->index(); // one paper: its question paper, memo and extras share this key
             $table->string('languages', 60)->nullable(); // ",af,en," so a LIKE on ",en," is exact on every driver
             $table->string('title');
             $table->text('source_url');

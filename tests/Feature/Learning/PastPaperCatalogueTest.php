@@ -44,9 +44,14 @@ class PastPaperCatalogueTest extends TestCase
         $this->assertSame(['en'], $paper->languageCodes());
         $this->assertNotNull($paper->first_seen_at);
 
+        $memo = $catalogue->record($this->entry(['kind' => 'memo', 'title' => 'Memo 1 (English)', 'source_url' => 'https://www.education.gov.za/LinkClick.aspx?fileticket=memo1']));
+        $this->assertSame($paper->paper_key, $memo->paper_key, 'A paper and its memo share a key.');
+        $paper2 = $catalogue->record($this->entry(['paper_number' => 2, 'source_url' => 'https://www.education.gov.za/LinkClick.aspx?fileticket=p2']));
+        $this->assertNotSame($paper->paper_key, $paper2->paper_key);
+
         $again = $catalogue->record($this->entry(['title' => 'Paper 1 (English) revised']));
         $this->assertFalse($again->wasRecentlyCreated);
-        $this->assertSame(1, PastPaper::query()->count());
+        $this->assertSame(3, PastPaper::query()->count());
         $this->assertSame('Paper 1 (English) revised', $again->title);
     }
 

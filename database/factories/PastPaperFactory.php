@@ -16,6 +16,7 @@ class PastPaperFactory extends Factory
         $url = 'https://www.education.gov.za/LinkClick.aspx?fileticket='.fake()->unique()->bothify('????????###').'&tabid=5742';
 
         return [
+            'paper_key' => fn (array $attributes) => PastPaper::paperKey('dbe', (int) $attributes['grade'], (string) $attributes['subject_label'], $attributes['variant'], (int) $attributes['year'], (string) $attributes['session'], $attributes['paper_number']),
             'publisher' => 'dbe',
             'curriculum' => 'za-caps',
             'grade' => 12,

@@ -23,7 +23,7 @@ class PastPaper extends Model
 
     protected $fillable = [
         'publisher', 'curriculum', 'grade', 'subject_id', 'subject_label', 'variant', 'year', 'session', 'paper_number',
-        'kind', 'languages', 'title', 'source_url', 'source_url_hash', 'source_page_url', 'link_status',
+        'kind', 'paper_key', 'languages', 'title', 'source_url', 'source_url_hash', 'source_page_url', 'link_status',
         'link_checked_at', 'first_seen_at', 'last_seen_at', 'is_active',
     ];
 
@@ -67,6 +67,12 @@ class PastPaper extends Model
         sort($codes);
 
         return $codes === [] ? null : ','.implode(',', $codes).',';
+    }
+
+    /** Files of the same paper (question paper, memo, addendum, answer book, in every language) share this key. */
+    public static function paperKey(string $publisher, int $grade, string $subjectLabel, ?string $variant, int $year, string $session, ?int $paperNumber): string
+    {
+        return sha1(implode('|', [$publisher, $grade, mb_strtolower($subjectLabel), mb_strtolower((string) $variant), $year, $session, (string) $paperNumber]));
     }
 
     public static function hashUrl(string $url): string

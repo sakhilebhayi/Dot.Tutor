@@ -45,6 +45,8 @@ class PastPaperCatalogue
             throw new InvalidArgumentException('Subject is required.');
         }
 
+        $variant = filled($entry['variant'] ?? null) ? trim((string) $entry['variant']) : null;
+        $paperNumber = isset($entry['paper_number']) ? (int) $entry['paper_number'] : null;
         $seenAt ??= now();
         $hash = PastPaper::hashUrl($url);
         $paper = PastPaper::query()->firstOrNew(['source_url_hash' => $hash]);
@@ -54,11 +56,12 @@ class PastPaperCatalogue
             'grade' => $grade,
             'subject_id' => $this->matchSubject($subjectLabel),
             'subject_label' => $subjectLabel,
-            'variant' => filled($entry['variant'] ?? null) ? trim((string) $entry['variant']) : null,
+            'variant' => $variant,
             'year' => $year,
             'session' => $session,
-            'paper_number' => $entry['paper_number'] ?? null,
+            'paper_number' => $paperNumber,
             'kind' => $kind,
+            'paper_key' => PastPaper::paperKey($publisher->value, $grade, $subjectLabel, $variant, $year, $session->value, $paperNumber),
             'languages' => PastPaper::encodeLanguages($entry['languages'] ?? []),
             'title' => mb_substr(trim((string) $entry['title']), 0, 255),
             'source_url' => $url,
