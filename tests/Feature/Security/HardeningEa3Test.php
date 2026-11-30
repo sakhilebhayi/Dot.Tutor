@@ -18,7 +18,15 @@ class HardeningEa3Test extends TestCase
 
     public function test_only_the_app_url_host_and_configured_aliases_are_trusted(): void
     {
-        config(['app.url' => 'https://tutor.infodot.co.za']);
+        // The config file derives the list from APP_URL plus TRUSTED_HOSTS.
+        $originalUrl = $_ENV['APP_URL'] ?? null;
+        $_ENV['APP_URL'] = $_SERVER['APP_URL'] = 'https://tutor.infodot.co.za';
+        $_ENV['TRUSTED_HOSTS'] = $_SERVER['TRUSTED_HOSTS'] = 'alias.example.test';
+        $this->assertSame(['tutor.infodot.co.za', 'alias.example.test'], (require config_path('security.php'))['trusted_hosts']);
+        unset($_ENV['TRUSTED_HOSTS'], $_SERVER['TRUSTED_HOSTS']);
+        $_ENV['APP_URL'] = $_SERVER['APP_URL'] = $originalUrl;
+
+        config(['security.trusted_hosts' => ['tutor.infodot.co.za']]);
         $patterns = app(TrustHosts::class)->hosts();
         $this->assertContains('^tutor\.infodot\.co\.za$', $patterns);
 
