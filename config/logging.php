@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Logging\AlertMailHandler;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -54,7 +55,11 @@ return [
 
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
+            // EA audit O-02: with ALERT_EMAIL set, errors are also emailed to a person (the "alert" channel below).
+            'channels' => array_values(array_filter(array_merge(
+                explode(',', (string) env('LOG_STACK', 'single')),
+                filled(env('ALERT_EMAIL')) ? ['alert'] : [],
+            ))),
             'ignore_exceptions' => false,
         ],
 
@@ -71,6 +76,14 @@ return [
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => env('LOG_DAILY_DAYS', 14),
             'replace_placeholders' => true,
+        ],
+
+        // Errors emailed to ALERT_EMAIL (comma-separated), throttled; see App\Support\Logging\AlertMailHandler.
+        'alert' => [
+            'driver' => 'monolog',
+            'level' => env('ALERT_LEVEL', 'error'),
+            'handler' => AlertMailHandler::class,
+            'handler_with' => ['to' => (string) env('ALERT_EMAIL', '')],
         ],
 
         'slack' => [

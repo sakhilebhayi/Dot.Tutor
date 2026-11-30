@@ -60,6 +60,7 @@ class RouteAuthorizationMapTest extends TestCase
         'policy.show' => 'privacy policy',
         'terms.show' => 'terms',
         'csp.report' => 'browser CSP reports (no session, throttled)',
+        'ready' => 'readiness probe for an outside uptime monitor: check names and timings only (no session, throttled)',
         'academic.locale.index' => 'interface language chooser',
         'academic.locale.update' => 'interface language choice (session only, throttled)',
         'GET livewire/livewire.js' => 'Livewire asset',

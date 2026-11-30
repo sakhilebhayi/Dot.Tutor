@@ -87,6 +87,7 @@ The host has no monitoring stack. These are the signals that exist, with the thr
 | Signal | How | Act when |
 |---|---|---|
 | Uptime | an external monitor on `https://tutor.infodot.co.za/up` (200 = the app boots and the database answers) | 2 misses in a row. A failed deploy leaves maintenance mode on purpose (503): read the run log. |
+| Readiness (EA-8) | an external monitor on `https://tutor.infodot.co.za/ready`: JSON, 503 when the database fails, the scheduler has not run for 5 min, the oldest queued job is over 15 min old, or a notification delivery is 30 min overdue. Session-less, throttled 30/min | any 503: the `checks` field names the stalled part. This is how a silently dead cron line reaches a person. |
 | Scheduler | `storage/logs/cron-scheduler.log` is rewritten every minute; preflight `Schedule / Cron seen` | older than 2 min: notifications stop, unpaid holds never expire, incidents never escalate, payouts never draft. `crontab -l \| grep -c '# dot-tutor'` must be 2 (0 in cron-runner mode, with `~/.dot-cron.d/tutor.cron` present). |
 | Queue | `php artisan queue:failed`; preflight `Queue / Backlog` | a job older than 15 min, or any failed job: Paystack webhooks or notifications are not leaving (`queue:retry all` after fixing the cause). `money:settle` also verifies open checkouts with Paystack every 5 minutes, so a missed webhook is caught. |
 | Safeguarding | `/safety/operator/incidents` and `/safety/operator/queue` (reports by priority with deadlines) | any critical incident not acknowledged within 60 min (it escalates by itself); any report past its deadline (critical 1 h, high 4 h, normal 24 h) |
@@ -97,7 +98,7 @@ The host has no monitoring stack. These are the signals that exist, with the thr
 | Moderation | `/rooms/moderation`, `/learning/library/moderation` | anything held for review over 24 h |
 | AI | `/ai/operator/log` (flagged answers, month spend against the budget) | any flagged or reported answer; spend over 80 % of `AI_MONTHLY_BUDGET_USD` |
 | Audit chain | `safety:audit-verify` runs 04:00 UTC; `storage/logs/laravel.log` | any `audit chain broken` line: someone changed or removed audit rows; treat it as a security incident |
-| Errors | `storage/logs/laravel.log` (with `LOG_LEVEL=warning` it holds real problems only); Server Logs workflow | any `production.ERROR`: send it with the time to the developer |
+| Errors | `storage/logs/laravel.log` (with `LOG_LEVEL=warning` it holds real problems only); Server Logs workflow. With `ALERT_EMAIL` set (EA-8), every error is also emailed, at most once per distinct error per 15 min and 10 an hour | any `production.ERROR` or alert email: send it with the time to the developer |
 | Backups | last line of `storage/logs/backup.log`; monthly drill | not today's `backup ok` |
 | Disk | preflight `Storage / Free disk space` | under 1 GB: prune old rollback copies (`~/dot-tutor-*.tgz`) first |
 | CSP | `grep csp.report storage/logs/laravel*.log` while the policy is report-only | violations from real pages: send them to the developer before the policy is enforced |
