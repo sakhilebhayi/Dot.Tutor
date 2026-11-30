@@ -1,6 +1,6 @@
 # Library rights check: testpapers.co.za and the original publishers
 
-Date: 2026-11-30. Status: **waiting for the owner's answer. Nothing has been downloaded or ingested.**
+Date: 2026-11-30. Status: **owner chose index and link (2026-11-30). Built in PRs #38-#41; see section 6.**
 
 Owner request (verbatim): "Lets work on Dot.Tutor, scrape testpapers.co.za it has alot of free study material and question
 papers, from grade 1-12, fetch all that data from that website for free and feed all the content to Dot.Tutor, ensure it is
@@ -93,3 +93,36 @@ The plan below assumes "index and link, plus CC BY content". It changes if the o
 - https://www.ieb.co.za/terms-of-use, https://www.ieb.co.za/assessment/high-schools/national-senior-certificate/nsc-past-papers
 - https://www.siyavula.com/info/terms-and-conditions, https://www.siyavula.com/
 - WCED ePortal (403, not read)
+
+## 6. Owner decision and what was built (2026-11-30)
+
+Owner's answer: "Yes, index and link".
+
+- #38 past-paper catalogue: metadata plus the publisher's link, no file column. Only approved publishers (DBE) and only
+  https links on their own host can be recorded; testpapers.co.za, Google Drive and IEB links are refused.
+- #39 `php artisan library:index-dbe`: reads the DBE NSC index and sitting pages (Grade 12 2008-2026, Grade 10/11
+  common papers 2015-2018). Never requests the paper files. education.gov.za has no robots.txt (404, checked
+  2026-11-30); the indexer still honours one if it appears, pauses 4 s between live requests, uses a generic user agent
+  and caches pages under `storage/app/private/past-paper-cache` (git-ignored). Run it as a one-off; cron is
+  essential-only.
+- #40 `/learning/past-papers`: browse and search, every file opens on education.gov.za with the attribution line.
+- #41 open textbooks: Siyavula read-online books (Grades 7-12 Mathematics, Natural Sciences 7-9, Physical Sciences
+  10-12, Life Sciences 10, Mathematical Literacy 10), linked on the matching grade with "© Siyavula Education, CC BY 3.0".
+
+### Siyavula licence detail (checked 2026-11-30)
+
+- Every read-online page (`https://www.siyavula.com/read/za/<subject>/grade-<n>`) carries a footer releasing Siyavula
+  textbook content under CC BY 3.0. All 14 listed pages returned HTTP 200 without sign-in; robots.txt does not disallow
+  `/read/`.
+- The downloadable files differ: branded PDFs and most ePubs are CC BY-ND; only the unbranded "CC-BY" ePubs allow
+  adaptation. Dot.Tutor links the read-online pages and does not link or host the downloads.
+- Left out: Computer Applications Technology and Information Technology books (marked "Closed copyright", MTN), and
+  the Grade 4-6 Natural Sciences books (their read-online pages are on thunderboltkids.co.za, not checked).
+
+### Still not covered
+
+- Grades 1-6 papers: the DBE's ANA papers (Grades 1-9) sit on a different page structure and were not indexed in this
+  round. Same rights position as the NSC papers (index and link), so they can be added later.
+- Provincial papers: provinces' own sites were not indexed (WCED returned 403). Same rights position.
+- IEB and testpapers.co.za: need permission, not pursued.
+
