@@ -2,6 +2,7 @@
 
 namespace App\Domain\Learning\Providers;
 
+use App\Domain\Learning\Console\IndexDbePastPapers;
 use App\Domain\Learning\Contracts\ProgressFeed;
 use App\Domain\Learning\Contracts\Seams\AcademicScopeLookup;
 use App\Domain\Learning\Contracts\Seams\AuditTrail;
@@ -67,6 +68,10 @@ class TutorLearningServiceProvider extends ServiceProvider
         foreach (['uploads', 'attempts', 'reports'] as $name) {
             RateLimiter::for('learning-'.$name, fn (Request $request) => Limit::perMinute((int) config('learning.throttle.'.$name, 20))
                 ->by($request->user()?->id ?: $request->ip()));
+        }
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([IndexDbePastPapers::class]);
         }
     }
 }
