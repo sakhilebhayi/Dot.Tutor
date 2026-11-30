@@ -648,6 +648,20 @@ class TutorPreflight extends Command
             $this->add(self::WARN, 'Queue', 'Queue driver', "{$connection}: this host has no Redis or SQS; use database.");
         }
 
+        // Notification deliveries retry inside their own ledger, so their failures never reach failed_jobs (EA audit E-05).
+        if ($databaseUp && Schema::hasTable('comms_deliveries')) {
+            $gaveUp = DB::table('comms_deliveries')->where('status', 'failed')->where('updated_at', '>=', now()->subDay())->count();
+            $stuck = DB::table('comms_deliveries')->where('status', 'queued')->whereNotNull('next_attempt_at')->where('next_attempt_at', '<', now()->subMinutes(30))->count();
+            $this->add(
+                $gaveUp + $stuck > 0 ? self::WARN : self::PASS,
+                'Queue',
+                'Notification deliveries',
+                $gaveUp + $stuck === 0
+                    ? 'none failed in the last 24 hours, none stuck'
+                    : "{$gaveUp} gave up in the last 24 hours, {$stuck} overdue by more than 30 minutes (comms:deliver retries them; check the mail settings and the error log).",
+            );
+        }
+
         $this->add(self::INFO, 'Queue', 'Worker model', 'cron-driven: queue:work --stop-when-empty --tries=3 --max-time=50 every second minute (deploy.yml installs it; no daemon on cPanel). Queued: Paystack webhooks, notification delivery, the Analytics snapshot.');
 
         $scheduled = [];

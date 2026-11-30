@@ -1,7 +1,7 @@
 <x-mail::message>
-# {{ $heading }}
+# {{ \App\Domain\Comms\Mail\MarkdownText::escape($heading) }}
 
-{{ $body }}
+{{ \App\Domain\Comms\Mail\MarkdownText::escape($body) }}
 
 @if ($actionUrl)
 <x-mail::button :url="$actionUrl">

@@ -2,13 +2,22 @@
 
 namespace App\Domain\Security\Notifications;
 
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /** Tells a tutor their payout bank account changed (R-47 security S-13), so a change they did not make is noticed. */
-class PayoutAccountChanged extends Notification
+class PayoutAccountChanged extends Notification implements ShouldQueue
 {
-    public function __construct(public readonly string $last4, public readonly int $holdHours) {}
+    use Queueable;
+
+    public function __construct(public readonly string $last4, public readonly int $holdHours)
+    {
+        // Queued after the surrounding transaction commits (EA audit E-03/E-04): a mail-server failure can no longer
+        // roll back the change that triggered it, and a rolled-back change never sends mail.
+        $this->afterCommit();
+    }
 
     /** @return list<string> */
     public function via(object $notifiable): array

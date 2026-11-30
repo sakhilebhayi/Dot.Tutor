@@ -333,5 +333,16 @@ final class DeliveryWorker
             'next_attempt_at' => null,
             'sent_at' => $status === NotificationDelivery::SENT ? ($delivery->sent_at ?? now()) : $delivery->sent_at,
         ])->save();
+
+        if ($status === NotificationDelivery::FAILED) {
+            // A delivery that gave up must reach the error log (and so the log-watching alerts), not only this table
+            // (EA audit E-05). Ids, channel and reason only: no address, name or message text.
+            Log::error('Comms delivery failed for good.', [
+                'delivery_id' => $delivery->id,
+                'channel' => $delivery->channel,
+                'attempts' => $delivery->attempts ?? null,
+                'reason' => $delivery->reason,
+            ]);
+        }
     }
 }

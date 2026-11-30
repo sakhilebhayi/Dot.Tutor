@@ -2,13 +2,23 @@
 
 namespace App\Domain\Safety\Notifications;
 
+use App\Domain\Comms\Mail\MarkdownText;
 use App\Domain\Safety\Models\GuardianApproval;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class GuardianApprovalRequested extends Notification
+class GuardianApprovalRequested extends Notification implements ShouldQueue
 {
-    public function __construct(public readonly GuardianApproval $approval, public readonly string $learnerName) {}
+    use Queueable;
+
+    public function __construct(public readonly GuardianApproval $approval, public readonly string $learnerName)
+    {
+        // Queued after the surrounding transaction commits (EA audit E-03/E-04): a mail-server failure can no longer
+        // roll back the change that triggered it, and a rolled-back change never sends mail.
+        $this->afterCommit();
+    }
 
     /** @return list<string> */
     public function via(object $notifiable): array
@@ -20,7 +30,7 @@ class GuardianApprovalRequested extends Notification
     {
         return (new MailMessage)
             ->subject($this->learnerName.' is waiting for your approval')
-            ->line($this->learnerName.' asked for approval: '.($this->approval->summary ?? str_replace('_', ' ', $this->approval->kind)).'.')
+            ->line(MarkdownText::escape($this->learnerName.' asked for approval: '.($this->approval->summary ?? str_replace('_', ' ', $this->approval->kind)).'.'))
             ->action('Approve or decline', route('safety.guardian.dashboard'))
             ->line('The request lapses on its own if nobody decides in time.');
     }

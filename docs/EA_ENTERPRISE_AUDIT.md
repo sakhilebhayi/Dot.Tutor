@@ -205,3 +205,12 @@ The owner's order keeps email and notification jobs running. Three paused Tutor 
 - `money:settle`: settlement.
 
 While they are paused, those records stay open indefinitely. EA-1 can add them to the essential list, or leave them paused as ordered.
+
+## 5. Progress record
+
+| Phase | PR | State | Findings closed |
+| --- | --- | --- | --- |
+| EA-1 | #44 | Merged and deployed 2026-11-30 (run 46430722367, after backup 46430503209 plus verify 46430601157). Host log at 14:48 shows `comms:deliver` running | EA-C1 |
+| EA-2 | this PR | Mail safety. Markdown escaped in the notification mail template and in guardian mail lines. Guardian approval, invitation, guardian-added and payout-account mails are queued after commit. SMTP timeout 15 s (`MAIL_TIMEOUT`). Failed deliveries are written to the error log and show in `tutor:preflight`. `comms:prune` deletes read in-app notifications after the retention period and unread ones after twice it. Guardian invitations name the learner by first name only. Tests: `CommsMailRenderingTest`, `GuardianMailAfterCommitTest`, `DeliveryReliabilityTest` | E-02, E-03, E-04 (except the SSO claim code, kept synchronous because the person is waiting for it on screen and no transaction is open), E-05 (log and preflight; a person is alerted only once EA-8 wires alerts), E-06, E-09, E-10. Still open: E-07, E-08 |
+
+Note: `comms:prune` is not in the essential list, so under essential-only mode the retention runs only when the owner lifts the pause or runs it by hand.
