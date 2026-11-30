@@ -25,7 +25,7 @@ parameters:
 			path: app/Actions/Jetstream/RemoveTeamMember.php
 
 		-
-			message: '#^Comparison operation "\>\=" between int\<80300, 80599\> and 80300 is always true\.$#'
+			message: '#^Comparison operation "\>\=" between int\<80300, 80699\> and 80300 is always true\.$#'
 			identifier: greaterOrEqual.alwaysTrue
 			count: 1
 			path: app/Console/Commands/TutorPreflight.php
@@ -47,12 +47,6 @@ parameters:
 			identifier: varTag.nativeType
 			count: 1
 			path: app/Domain/Academic/Data/topics.php
-
-		-
-			message: '#^Anonymous function should return array\{id\: int, name\: string, children\: Illuminate\\Support\\Collection\<int, array\{id\: mixed, name\: mixed\}\>\} but returns array\{id\: int, name\: string, children\: Illuminate\\Support\\Collection\<int, array\{id\: int, name\: string\}\>\}\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Domain/Academic/Http/Controllers/StructureController.php
 
 		-
 			message: '#^Match expression does not handle remaining value\: string$#'
@@ -583,7 +577,7 @@ parameters:
 			path: app/Domain/Community/Services/Recommendations.php
 
 		-
-			message: '#^Method App\\Domain\\Community\\Services\\Recommendations\:\:coursesFor\(\) should return Illuminate\\Support\\Collection\<int, array\{course\: App\\Domain\\Learning\\Models\\Course, reasons\: list\<array\{text\: string, met\: bool\}\>\}\> but returns Illuminate\\Support\\Collection\<int, array\{course\: App\\Domain\\Learning\\Models\\Course, score\: 0\|1\|2\|3\|4\|5\|6, reasons\: array\{array\{text\: ''Level not stated''\|''Made for this level'', met\: bool\}, array\{text\: ''Curriculum not…''\|''Follows this…'', met\: bool\}, array\{text\: non\-falsy\-string, met\: bool\}\}\}\>\.$#'
+			message: '#^Method App\\Domain\\Community\\Services\\Recommendations\:\:coursesFor\(\) should return Illuminate\\Support\\Collection\<int, array\{course\: App\\Domain\\Learning\\Models\\Course, reasons\: list\<array\{text\: string, met\: bool\}\>\}\> but returns Illuminate\\Support\\Collection\<int, array\{course\: App\\Domain\\Learning\\Models\\Course, score\: int, reasons\: array\{array\{text\: string, met\: bool\}, array\{text\: string, met\: bool\}, array\{text\: string, met\: bool\}\}\}\>\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Domain/Community/Services/Recommendations.php
@@ -633,12 +627,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Domain\\Community\\Models\\Post\:\:\$resolved_q\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Domain/Community/Services/Rooms.php
-
-		-
-			message: '#^Method App\\Domain\\Community\\Services\\Rooms\:\:hub\(\) should return Illuminate\\Support\\Collection\<int, array\{offering\: App\\Domain\\Academic\\Models\\SubjectOffering, room\: App\\Domain\\Community\\Models\\Room\|null, open_questions\: int, resolved_questions\: int, last_activity_at\: mixed, is_profile_subject\: bool\}\> but returns Illuminate\\Support\\Collection\<int, array\{offering\: App\\Domain\\Academic\\Models\\SubjectOffering, room\: App\\Domain\\Community\\Models\\Room\|null, open_questions\: int, resolved_questions\: int, last_activity_at\: mixed, is_profile_subject\: bool\}\>\.$#'
-			identifier: return.type
 			count: 1
 			path: app/Domain/Community/Services/Rooms.php
 
@@ -1048,6 +1036,12 @@ parameters:
 			message: '#^Cannot access property \$value on string\.$#'
 			identifier: property.nonObject
 			count: 3
+			path: app/Domain/Learning/Services/CoursePublisher.php
+
+		-
+			message: '#^Loose comparison using \!\= between array\<string, mixed\> and string will always evaluate to true\.$#'
+			identifier: notEqual.alwaysTrue
+			count: 1
 			path: app/Domain/Learning/Services/CoursePublisher.php
 
 		-
@@ -1471,6 +1465,12 @@ parameters:
 			path: app/Domain/Learning/Support/CoursePresenter.php
 
 		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Learning\\Models\\CourseSection\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Domain/Learning/Support/CoursePresenter.php
+
+		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Domain\\Learning\\Models\\CourseVersion\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
@@ -1588,12 +1588,6 @@ parameters:
 			message: '#^Access to an undefined property App\\Domain\\Money\\Ledger\\Models\\LedgerEntry\:\:\$d\.$#'
 			identifier: property.notFound
 			count: 3
-			path: app/Domain/Money/Ledger/Ledger.php
-
-		-
-			message: '#^Method App\\Domain\\Money\\Ledger\\Ledger\:\:trialBalance\(\) should return Illuminate\\Support\\Collection\<int, array\{account\: string, label\: string, nature\: string, debit_minor\: int, credit_minor\: int, balance_minor\: int\}\> but returns Illuminate\\Support\\Collection\<int, array\{account\: mixed, label\: string, nature\: ''asset''\|''expense''\|''liability''\|''revenue'', debit_minor\: int, credit_minor\: int, balance_minor\: int\}\>\.$#'
-			identifier: return.type
-			count: 1
 			path: app/Domain/Money/Ledger/Ledger.php
 
 		-
@@ -2023,18 +2017,6 @@ parameters:
 			path: app/Domain/Security/Services/PersonalDataExport.php
 
 		-
-			message: '#^Anonymous function should return Illuminate\\Support\\Collection\<int, array\{value\: mixed, label\: mixed, group\: string, curriculum_id\: int\}\> but returns Illuminate\\Support\\Collection\<int, array\{value\: int, label\: string, group\: string, curriculum_id\: int\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Domain/Student/Http/Composers/FindComposer.php
-
-		-
-			message: '#^Anonymous function should return Illuminate\\Support\\Collection\<int, array\{value\: mixed, label\: mixed, group\: string\}\> but returns Illuminate\\Support\\Collection\<int, array\{value\: int, label\: string, group\: string\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Domain/Student/Http/Composers/LearningComposer.php
-
-		-
 			message: '#^Offset ''step'' on array\{profile\: App\\Domain\\Academic\\Models\\LearnerProfile\|null, level\: App\\Domain\\Academic\\Models\\AcademicLevel\|null, stage\: string\|null, stage_colour\: string\|null, onboarded\: bool, band\: string\|null, band_label\: string\|null, minor\: bool, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
@@ -2151,12 +2133,6 @@ parameters:
 		-
 			message: '#^Method App\\Domain\\Teach\\Services\\StudentBook\:\:rows\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{id\: int, name\: string, completed\: int, upcoming\: int, next\: mixed, last\: mixed, courses\: int, has_note\: bool, \.\.\.\}\>\.$#'
 			identifier: return.type
-			count: 1
-			path: app/Domain/Teach/Services/StudentBook.php
-
-		-
-			message: '#^Parameter \#1 \$collection of method Illuminate\\Pagination\\AbstractPaginator\<int,App\\Models\\User\>\:\:setCollection\(\) expects Illuminate\\Support\\Collection\<int, App\\Models\\User\>, Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Domain/Teach/Services/StudentBook.php
 
