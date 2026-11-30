@@ -84,6 +84,21 @@ class MatchingTest extends TestCase
         $this->assertCount(6, array_unique($seen), 'all six tutors were considered within a month');
     }
 
+    public function test_the_listed_price_says_from_when_the_tutors_prices_differ(): void
+    {
+        // EA-9 U-1: the list shows the cheapest hourly equivalent; with a cheaper per-hour option it reads "from".
+        $one = $this->tutor('One price');
+        $two = $this->tutor('Two prices');
+        $this->makeOffering($two, $this->maths, ['title' => 'Two-hour lesson', 'price_minor' => 50000, 'duration_minutes' => 120]);
+
+        $prices = collect($this->match([])['results'])->mapWithKeys(fn ($r) => [$r['tutor']['name'] => $r['price']]);
+
+        $this->assertFalse($prices['One price']['from']);
+        $this->assertStringStartsWith('R', $prices['One price']['display']);
+        $this->assertTrue($prices['Two prices']['from']);
+        $this->assertStringStartsWith('from R250.00', $prices['Two prices']['display']);
+    }
+
     public function test_the_better_fit_ranks_first_and_every_result_explains_itself(): void
     {
         $this->fakeAcademic();

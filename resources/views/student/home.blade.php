@@ -146,8 +146,8 @@
                 <div class="hm-sech hm-gap"><h2>Practise</h2></div>
                 <ul class="hm-rows">
                     <li class="hm-row">
-                        <div><a class="hm-row__link" href="{{ route('practice.index') }}">Practise</a><span class="hm-row__meta">Questions and cards, at your pace.</span></div>
-                        <div class="hm-row__end"><x-td.button size="sm" :href="route('practice.index')">Practise</x-td.button></div>
+                        <div><a class="hm-row__link" href="{{ route('practice.index') }}">Questions and cards</a><span class="hm-row__meta">At your own pace.</span></div>
+                        <div class="hm-row__end"><x-td.button size="sm" :href="route('practice.index')">Start<span class="td-sr"> practising</span></x-td.button></div>
                     </li>
                     @if ($courses === [])
                         <li class="hm-row">

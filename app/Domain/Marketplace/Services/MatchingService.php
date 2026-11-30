@@ -186,6 +186,9 @@ class MatchingService
 
         // budget
         [$budgetValue, $budgetNote, $priceMinor, $priceCurrency] = $this->budgetFit($profile, $offeringsForPrice, $need);
+        // EA-9 U-1: the price shown is the cheapest hourly equivalent (a package can be cheaper per hour than one
+        // lesson), so it reads "from" whenever the tutor's prices for this help differ.
+        $priceIsFrom = $offeringsForPrice->map(fn (TutorOffering $o) => $o->hourlyEquivalentMinor())->unique()->count() > 1;
         if ($budgetValue === null) {
             return null;
         }
@@ -252,7 +255,8 @@ class MatchingService
             'price' => $priceMinor === null ? null : [
                 'per_hour_minor' => $priceMinor,
                 'currency' => $priceCurrency,
-                'display' => MinorUnits::format($priceMinor, $priceCurrency).' per hour',
+                'from' => $priceIsFrom,
+                'display' => ($priceIsFrom ? 'from ' : '').MinorUnits::format($priceMinor, $priceCurrency).' per hour',
             ],
             'offerings' => $relevant->map(fn (TutorOffering $o) => ['id' => $o->id, 'type' => $o->type, 'title' => $o->title])->all(),
             'next_slots' => $nextSlots,
