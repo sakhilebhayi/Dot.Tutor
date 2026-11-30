@@ -16,6 +16,7 @@ use App\Domain\Learning\Http\Controllers\FlashcardController;
 use App\Domain\Learning\Http\Controllers\LearnController;
 use App\Domain\Learning\Http\Controllers\LibraryController;
 use App\Domain\Learning\Http\Controllers\LibraryModerationController;
+use App\Domain\Learning\Http\Controllers\PastPaperController;
 use App\Domain\Learning\Http\Controllers\ProgressController;
 use Illuminate\Support\Facades\Route;
 
@@ -65,6 +66,9 @@ $learningRoutes = function (): void {
     Route::post('courses/{course}/reviews', [CourseReviewController::class, 'store'])->middleware('throttle:learning-reports')->name('courses.reviews.store');
     Route::get('certificates', [CertificateController::class, 'index'])->name('certificates.index');
     Route::post('certificates/{certificate}/name', [CertificateController::class, 'updateName'])->name('certificates.name');
+
+    // Past-paper catalogue: index and link only (docs/LIBRARY_RIGHTS_CHECK.md).
+    Route::get('past-papers', [PastPaperController::class, 'index'])->name('past-papers.index');
 
     // Resource library.
     Route::get('library', [LibraryController::class, 'index'])->name('library.index');

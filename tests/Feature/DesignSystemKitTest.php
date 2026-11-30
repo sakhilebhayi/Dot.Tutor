@@ -70,7 +70,7 @@ class DesignSystemKitTest extends TestCase
         $items = collect($nav->for('learner'))->flatMap(fn (array $section) => $section['items']);
 
         // R-47 student UI (D-1116) built the learner screens; the ops agent built the guardian home (D-1310).
-        $this->assertSame(['Home', 'Find a tutor', 'My rooms', 'Lessons', 'Courses', 'Study library', 'Practice', 'Progress', 'Study assistant', 'Messages',
+        $this->assertSame(['Home', 'Find a tutor', 'My rooms', 'Lessons', 'Courses', 'Study library', 'Past papers', 'Practice', 'Progress', 'Study assistant', 'Messages',
             'Learning profile', 'Guardian', 'Payments', 'Account'], $items->pluck('label')->all(), 'only items whose routes exist today');
         $this->assertTrue($items->firstWhere('label', 'Find a tutor')['current']);
         $this->assertFalse($items->firstWhere('label', 'Home')['current']);
