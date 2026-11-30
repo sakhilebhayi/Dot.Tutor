@@ -239,7 +239,7 @@ The rest are model and relation type-inference gaps (`method.nonObject` 82, `nul
 | EA-4 deploy | — | Deployed 2026-11-30 16:15 UTC (run 46459696389; backup and verify OK, 147 tables). Live: `/up` 200, `/login` → SSO, `security.txt` 200 | |
 | EA-5 | this PR | Performance:
 - **P-01:** profile text is checked by the cheap redactor first, so the safeguarding gate runs only when there are contact details to hide. Find-a-tutor went from 112 statements with 5 tutors and 290 with 20 to a flat count; `FindTutorQueryBudgetTest` fails on the old code.
-- **P-04:** tutor discovery is ordered and paged in SQL with a daily rotation (`FairRotation`), instead of loading every tutor.
+- **P-04:** tutor discovery is ordered and paged in SQL with a daily rotation (`FairRotation`: a different multiplier modulo a prime each day, which spreads evenly; a daily offset only rotated one fixed order), instead of loading every tutor.
 - **P-05:** matching's 300-candidate window rotates daily, so every tutor is considered on some day.
 - **P-06:** indexes on all 122 foreign keys that had none, derived from the live schema. After it, 288 of 288 are covered; rollback removes exactly those indexes.
 - **P-08:** `User::hasActiveGuardianLinks()` is memoised per request, replacing 4 identical queries.

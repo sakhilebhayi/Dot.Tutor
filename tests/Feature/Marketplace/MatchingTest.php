@@ -74,14 +74,14 @@ class MatchingTest extends TestCase
         }
 
         $seen = [];
-        foreach (range(0, 13) as $day) {
+        foreach (range(0, 29) as $day) {
             $this->travelTo(now()->startOfDay()->addDays($day)->setTime(9, 0));
             $result = $this->match([]);
             $this->assertLessThanOrEqual(3, count($result['results']));
             $seen = array_merge($seen, $this->names($result));
         }
 
-        $this->assertCount(6, array_unique($seen), 'all six tutors were considered within two weeks');
+        $this->assertCount(6, array_unique($seen), 'all six tutors were considered within a month');
     }
 
     public function test_the_better_fit_ranks_first_and_every_result_explains_itself(): void

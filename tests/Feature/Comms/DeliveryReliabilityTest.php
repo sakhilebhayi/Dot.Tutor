@@ -51,7 +51,10 @@ class DeliveryReliabilityTest extends TestCase
 
     public function test_preflight_names_the_sqlite_concurrency_settings_and_shared_drivers(): void
     {
-        // EA audit P-02/P-03 (the suite runs on an in-memory SQLite database).
+        // EA audit P-02/P-03: the check reads SQLite's own settings.
+        if (config('database.default') !== 'sqlite') {
+            $this->markTestSkipped('SQLite only.');
+        }
         config(['session.driver' => 'database', 'cache.default' => 'file']);
 
         $this->artisan('tutor:preflight')

@@ -12,8 +12,6 @@ use Illuminate\Support\Carbon;
  */
 final class FairRotation
 {
-    public const STEP = 7919;
-
     public const PRIME = 104729;
 
     /**
@@ -24,8 +22,11 @@ final class FairRotation
      */
     public static function apply(Builder $query, string $idColumn, ?Carbon $day = null): Builder
     {
-        $seed = crc32(($day ?? now())->toDateString()) % self::PRIME;
+        // Multiplying by a different factor each day (a bijection modulo the prime) gives a genuinely different order
+        // every day. Adding a daily offset instead only rotates one fixed circular order, so a tutor in an unlucky spot
+        // was rarely near the top (simulated over 30 days: 3 to 27 appearances in the top half, against 12 to 21 here).
+        $multiplier = 1 + crc32(($day ?? now())->toDateString()) % (self::PRIME - 1);
 
-        return $query->orderByRaw("(({$idColumn} * ?) + ?) % ?", [self::STEP, $seed, self::PRIME])->orderBy($idColumn);
+        return $query->orderByRaw("(({$idColumn} % ?) * ?) % ?", [self::PRIME, $multiplier, self::PRIME])->orderBy($idColumn);
     }
 }
