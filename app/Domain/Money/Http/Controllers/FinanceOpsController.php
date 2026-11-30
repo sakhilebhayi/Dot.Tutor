@@ -4,6 +4,10 @@ namespace App\Domain\Money\Http\Controllers;
 
 use App\Domain\Money\Contracts\MoneyAudit;
 use App\Domain\Money\Exceptions\CheckoutRefused;
+use App\Domain\Money\Http\Requests\DisputeOutcomeRequest;
+use App\Domain\Money\Http\Requests\DraftPayoutBatchRequest;
+use App\Domain\Money\Http\Requests\OperatorNoteRequest;
+use App\Domain\Money\Http\Requests\PayoutFailedRequest;
 use App\Domain\Money\Ledger\Ledger;
 use App\Domain\Money\Models\CommissionRule;
 use App\Domain\Money\Models\Coupon;
@@ -94,13 +98,12 @@ class FinanceOpsController extends Controller
     }
 
     /** After reviewing a no-show or a cancelled-but-delivered lesson, release the tutor's earning now. */
-    public function releaseLine(Request $request, Order $order, OrderLine $line, Earnings $earnings, MoneyAudit $audit): JsonResponse
+    public function releaseLine(OperatorNoteRequest $request, Order $order, OrderLine $line, Earnings $earnings, MoneyAudit $audit): JsonResponse
     {
         abort_unless($line->order_id === $order->id, 404);
-        $request->validate(['note' => ['required', 'string', 'max:500']]);
 
         $released = $earnings->releaseLine($line);
-        $audit->record($request->user(), 'money.earning_released_manually', $line, ['note' => mb_substr((string) $request->input('note'), 0, 120)]);
+        $audit->record($request->user(), 'money.earning_released_manually', $line, ['note' => mb_substr((string) $request->validated('note'), 0, 120)]);
 
         return response()->json(['released' => $released]);
     }
@@ -113,10 +116,9 @@ class FinanceOpsController extends Controller
         return response()->json(['issues' => $issues->map(fn (FinanceIssue $i) => $i->only(['id', 'kind', 'severity', 'summary', 'subject_type', 'subject_id', 'amount_minor', 'currency', 'details', 'status', 'created_at', 'resolution_note']))->all()]);
     }
 
-    public function resolveIssue(Request $request, FinanceIssue $issue, FinanceIssues $issues, MoneyAudit $audit): JsonResponse
+    public function resolveIssue(OperatorNoteRequest $request, FinanceIssue $issue, FinanceIssues $issues, MoneyAudit $audit): JsonResponse
     {
-        $data = $request->validate(['note' => ['required', 'string', 'max:500']]);
-        $issues->resolve($issue, $request->user(), $data['note']);
+        $issues->resolve($issue, $request->user(), (string) $request->validated('note'));
         $audit->record($request->user(), 'money.finance_issue_resolved', $issue, ['kind' => $issue->kind]);
 
         return response()->json(['issue' => $issue->only(['id', 'status', 'resolution_note', 'resolved_at'])]);
@@ -183,11 +185,9 @@ class FinanceOpsController extends Controller
         return response()->json(['batches' => PayoutBatch::orderByDesc('id')->limit(50)->get()->map(fn (PayoutBatch $b) => $b->only(['id', 'status', 'period_end', 'currency', 'payout_count', 'total_minor', 'carried_forward', 'exported_at']))->all()]);
     }
 
-    public function draftBatch(Request $request, Payouts $payouts): JsonResponse
+    public function draftBatch(DraftPayoutBatchRequest $request, Payouts $payouts): JsonResponse
     {
-        $data = $request->validate(['period_end' => ['nullable', 'date', 'before_or_equal:now']]);
-        $end = isset($data['period_end']) ? CarbonImmutable::parse($data['period_end'])->endOfDay()->min(now()) : now();
-        $batch = $payouts->draftBatch($end, $request->user());
+        $batch = $payouts->draftBatch($request->periodEnd(), $request->user());
 
         return response()->json(['batch' => $batch->only(['id', 'status', 'payout_count', 'total_minor', 'carried_forward'])], 201);
     }
@@ -221,11 +221,9 @@ class FinanceOpsController extends Controller
         return response()->json(['payout' => $payouts->markPaid($payout, $request->user())->only(['id', 'status', 'paid_at'])]);
     }
 
-    public function payoutFailed(Request $request, Payout $payout, Payouts $payouts): JsonResponse
+    public function payoutFailed(PayoutFailedRequest $request, Payout $payout, Payouts $payouts): JsonResponse
     {
-        $data = $request->validate(['reason' => ['required', 'string', 'max:255']]);
-
-        return response()->json(['payout' => $payouts->markFailed($payout, $request->user(), $data['reason'])->only(['id', 'status', 'failure_message'])]);
+        return response()->json(['payout' => $payouts->markFailed($payout, $request->user(), (string) $request->validated('reason'))->only(['id', 'status', 'failure_message'])]);
     }
 
     public function payoutTransfer(Request $request, Payout $payout, Payouts $payouts): JsonResponse
@@ -256,12 +254,9 @@ class FinanceOpsController extends Controller
         return response()->json(['dispute' => $dispute->only(['id', 'status', 'amount_minor'])], 201);
     }
 
-    public function disputeOutcome(Request $request, Dispute $dispute, Disputes $disputes): JsonResponse
+    public function disputeOutcome(DisputeOutcomeRequest $request, Dispute $dispute, Disputes $disputes): JsonResponse
     {
-        $data = $request->validate([
-            'status' => ['required', Rule::in(Dispute::STATUSES)],
-            'note' => ['nullable', 'string', 'max:500'],
-        ]);
+        $data = $request->validated();
 
         return response()->json(['dispute' => $disputes->setOutcome($dispute, $data['status'], $data['note'] ?? null, $request->user())->only(['id', 'status', 'resolved_at'])]);
     }

@@ -53,8 +53,7 @@ class RoomController extends Controller
             ]);
         }
 
-        $curricula = Curriculum::query()->where('is_active', true)->orderBy('sort')->orderBy('name')
-            ->with(['levels' => fn ($q) => $q->where('is_active', true)->orderBy('position')->with('stage')])->get();
+        $curricula = Curriculum::query()->forPickers(['stage'])->get();
 
         return view('community.index', [
             'mine' => $mine,

@@ -4,6 +4,10 @@ namespace App\Domain\Ops\Http\Controllers;
 
 use App\Domain\Money\Contracts\MoneyAudit;
 use App\Domain\Money\Exceptions\CheckoutRefused;
+use App\Domain\Money\Http\Requests\DisputeOutcomeRequest;
+use App\Domain\Money\Http\Requests\DraftPayoutBatchRequest;
+use App\Domain\Money\Http\Requests\OperatorNoteRequest;
+use App\Domain\Money\Http\Requests\PayoutFailedRequest;
 use App\Domain\Money\Models\CommissionRule;
 use App\Domain\Money\Models\Dispute;
 use App\Domain\Money\Models\FinanceIssue;
@@ -19,7 +23,6 @@ use App\Domain\Money\Services\Payouts;
 use App\Domain\Money\Services\Refunds;
 use App\Domain\Ops\Access\OpsPermission as P;
 use Carbon\Carbon;
-use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -101,10 +104,10 @@ class MoneyController extends OpsController
     }
 
     /** After reviewing a no-show or a cancelled-but-delivered lesson, release the tutor's earning now. */
-    public function release(Request $request, Order $order, OrderLine $line, Earnings $earnings, MoneyAudit $audit): RedirectResponse
+    public function release(OperatorNoteRequest $request, Order $order, OrderLine $line, Earnings $earnings, MoneyAudit $audit): RedirectResponse
     {
         abort_unless($line->order_id === $order->id, 404);
-        $data = $request->validate(['note' => ['required', 'string', 'max:500']]);
+        $data = $request->validated();
 
         $released = $earnings->releaseLine($line);
         $audit->record($request->user(), 'money.earning_released_manually', $line, ['note' => mb_substr($data['note'], 0, 120)]);
@@ -112,18 +115,18 @@ class MoneyController extends OpsController
         return $released ? $this->done('Earning released to the tutor\'s available balance.') : $this->refused('Nothing was waiting to be released on this line.');
     }
 
-    public function resolveIssue(Request $request, FinanceIssue $issue, FinanceIssues $issues, MoneyAudit $audit): RedirectResponse
+    public function resolveIssue(OperatorNoteRequest $request, FinanceIssue $issue, FinanceIssues $issues, MoneyAudit $audit): RedirectResponse
     {
-        $data = $request->validate(['note' => ['required', 'string', 'max:500']]);
+        $data = $request->validated();
         $issues->resolve($issue, $request->user(), $data['note']);
         $audit->record($request->user(), 'money.finance_issue_resolved', $issue, ['kind' => $issue->kind]);
 
         return $this->done('Exception resolved with your note.');
     }
 
-    public function disputeOutcome(Request $request, Dispute $dispute, Disputes $disputes): RedirectResponse
+    public function disputeOutcome(DisputeOutcomeRequest $request, Dispute $dispute, Disputes $disputes): RedirectResponse
     {
-        $data = $request->validate(['status' => ['required', Rule::in(Dispute::STATUSES)], 'note' => ['nullable', 'string', 'max:500']]);
+        $data = $request->validated();
 
         try {
             $disputes->setOutcome($dispute, $data['status'], $data['note'] ?? null, $request->user());
@@ -157,11 +160,9 @@ class MoneyController extends OpsController
         ]);
     }
 
-    public function draftBatch(Request $request, Payouts $payouts): RedirectResponse
+    public function draftBatch(DraftPayoutBatchRequest $request, Payouts $payouts): RedirectResponse
     {
-        $data = $request->validate(['period_end' => ['nullable', 'date', 'before_or_equal:today']]);
-        $end = isset($data['period_end']) ? CarbonImmutable::parse($data['period_end'])->endOfDay()->min(now()) : now();
-        $batch = $payouts->draftBatch($end, $request->user());
+        $batch = $payouts->draftBatch($request->periodEnd(), $request->user());
 
         return redirect()->route('ops.payouts.batch', $batch, 303)->with('success', $batch->payout_count === 0 ? 'Batch drafted: no tutor had enough available to pay this time.' : 'Batch drafted with '.$batch->payout_count.' payouts.');
     }
@@ -177,10 +178,9 @@ class MoneyController extends OpsController
         return $this->done('Marked paid. The tutor\'s statement now shows it.');
     }
 
-    public function payoutFailed(Request $request, Payout $payout, Payouts $payouts): RedirectResponse
+    public function payoutFailed(PayoutFailedRequest $request, Payout $payout, Payouts $payouts): RedirectResponse
     {
-        $data = $request->validate(['reason' => ['required', 'string', 'max:255']]);
-        $payouts->markFailed($payout, $request->user(), $data['reason']);
+        $payouts->markFailed($payout, $request->user(), (string) $request->validated('reason'));
 
         return $this->done('Marked failed. The earnings return to the next batch.');
     }

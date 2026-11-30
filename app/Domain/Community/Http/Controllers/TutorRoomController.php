@@ -39,8 +39,7 @@ class TutorRoomController extends Controller
             'rooms' => $rooms,
             'pending' => $pending,
             'approved' => $this->access->isApprovedTutor($user),
-            'curricula' => Curriculum::query()->where('is_active', true)->orderBy('sort')
-                ->with(['levels' => fn ($q) => $q->where('is_active', true)->orderBy('position')->with(['offerings' => fn ($o) => $o->where('is_active', true)->with('subject')])])->get(),
+            'curricula' => Curriculum::query()->forPickers(['offerings' => fn ($o) => $o->where('is_active', true)->with('subject')])->get(),
             'languages' => Language::query()->where('is_active', true)->orderBy('sort')->get(),
         ]);
     }

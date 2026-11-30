@@ -50,8 +50,7 @@ class LearnerProfileController extends Controller
             $teaching = $stated ?: $teaching;
         }
 
-        $curricula = Curriculum::query()->active()->availableIn($countryId)->orderBy('sort')
-            ->with(['levels' => fn ($q) => $q->active()])->get();
+        $curricula = Curriculum::query()->availableIn($countryId)->forPickers()->get();
         $level = $levelId ? AcademicLevel::query()->with(['stage', 'curriculum'])->find($levelId) : null;
         if ($level && ! $curricula->contains('id', $level->curriculum_id)) {
             $level = null;

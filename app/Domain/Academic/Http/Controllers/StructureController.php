@@ -15,8 +15,7 @@ class StructureController extends Controller
 {
     public function curricula(Request $request): JsonResponse
     {
-        $curricula = Curriculum::query()->active()->availableIn($request->integer('country') ?: null)->orderBy('sort')
-            ->with(['levels' => fn ($q) => $q->active()->with('stage')])->get();
+        $curricula = Curriculum::query()->availableIn($request->integer('country') ?: null)->forPickers(['stage'])->get();
 
         return response()->json(['data' => $curricula->map(fn (Curriculum $c) => [
             'id' => $c->id, 'code' => $c->code, 'name' => $c->name, 'short_name' => $c->short_name, 'international' => $c->isInternational(),
