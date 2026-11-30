@@ -1,0 +1,312 @@
+/*
+ * Past-paper catalogue (learning.past-papers.index). The grade shelf is a row of spine labels: each grade wears its
+ * stage's binding colour as a band (stage colours are data). Papers are rows; a paper's files sit side by side so the
+ * question paper and its memo are found together. Every colour, size and space is a ds token.
+ */
+@layer components {
+    .pp-shelf {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--td-space-2);
+    }
+
+    @media (min-width: 48rem) {
+        .pp-shelf {
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: stretch;
+        }
+    }
+
+    .pp-shelf__grades {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+        gap: var(--td-space-2);
+    }
+
+    .pp-shelf__all,
+    .pp-spine {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: var(--td-space-1);
+        min-height: 4.5rem;
+        height: 100%;
+        padding: var(--td-space-3) var(--td-space-2) var(--td-space-2);
+        border: 1px solid var(--td-line);
+        border-radius: var(--td-radius);
+        background: var(--td-surface);
+        color: var(--td-ink);
+        text-decoration: none;
+        overflow: hidden;
+        transition: background-color var(--td-dur-micro) var(--td-ease-out), border-color var(--td-dur-micro) var(--td-ease-out);
+    }
+
+    .pp-shelf__all {
+        padding-inline: var(--td-space-4);
+    }
+
+    .pp-spine__band {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 0.375rem;
+        background: var(--td-pill-bg);
+    }
+
+    .pp-shelf__label {
+        font-size: var(--td-text-xs);
+        color: var(--td-ink-2);
+        line-height: 1.2;
+    }
+
+    .pp-shelf__grade {
+        font-weight: 700;
+        font-size: var(--td-text-lg);
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .pp-shelf__count {
+        font-size: var(--td-text-xs);
+        color: var(--td-ink-2);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    a.pp-spine:hover,
+    a.pp-shelf__all:hover {
+        border-color: var(--td-edge);
+        background: var(--td-sunken);
+    }
+
+    /* The current grade is pulled off the shelf: filled with its binding colour. */
+    .pp-spine[aria-current='page'] {
+        background: var(--td-pill-bg);
+        border-color: var(--td-pill-bg);
+        color: var(--td-pill-ink);
+    }
+
+    .pp-spine[aria-current='page'] .pp-shelf__count,
+    .pp-spine[aria-current='page'] .pp-shelf__label {
+        color: inherit;
+    }
+
+    .pp-shelf__all[aria-current='page'] {
+        background: var(--td-primary-soft);
+        border-color: var(--td-primary);
+        color: var(--td-primary-soft-ink);
+    }
+
+    .pp-shelf__all[aria-current='page'] .pp-shelf__count,
+    .pp-shelf__all[aria-current='page'] .pp-shelf__label {
+        color: inherit;
+    }
+
+    .pp-spine--empty {
+        background: var(--td-ground);
+        border-style: dashed;
+        color: var(--td-ink-2);
+    }
+
+    .pp-spine--empty .pp-spine__band {
+        opacity: 0.35;
+    }
+
+    /* Filters: the aside is narrow, so the pairs go side by side only when there is room. */
+    .pp-form__pair {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+        gap: var(--td-space-4);
+    }
+
+    /* Results: the row lays out from the panel's own width, not the viewport's. */
+    .pp-results {
+        container-type: inline-size;
+    }
+
+    .pp-sitting {
+        padding: var(--td-space-5) var(--td-row-pad-x) var(--td-space-2);
+        background: var(--td-sunken);
+    }
+
+    .pp-sitting__title {
+        margin: 0;
+        font-size: var(--td-text-sm);
+        font-weight: 700;
+        color: var(--td-ink);
+    }
+
+    .pp-paper {
+        display: grid;
+        gap: var(--td-space-3);
+        padding: var(--td-row-pad-y) var(--td-row-pad-x);
+    }
+
+    @container (min-width: 40rem) {
+        .pp-paper {
+            grid-template-columns: minmax(11rem, 1fr) minmax(0, 2.2fr);
+            column-gap: var(--td-space-5);
+            align-items: start;
+        }
+
+        .pp-source {
+            grid-column: 2;
+        }
+    }
+
+    /* Narrow panels: the language columns keep their room by dropping the decorative outward arrow. */
+    @container (max-width: 26rem) {
+        .pp-open {
+            padding: 0 var(--td-space-2);
+        }
+
+        .pp-open__out {
+            display: none;
+        }
+
+        .pp-grid tbody th {
+            white-space: normal;
+            width: auto;
+        }
+    }
+
+    .pp-paper__title {
+        margin: 0;
+        font-size: var(--td-text-base);
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .pp-paper__number {
+        font-weight: 400;
+        color: var(--td-ink-2);
+        white-space: nowrap;
+    }
+
+    /* A paper's files: rows are kinds (question paper, memo, extras), columns are languages. */
+    .pp-grid {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: var(--td-text-sm);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .pp-grid th,
+    .pp-grid td {
+        padding: var(--td-space-1);
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    .pp-grid thead th {
+        font-size: var(--td-text-xs);
+        font-weight: 600;
+        color: var(--td-ink-2);
+    }
+
+    .pp-grid tbody th {
+        font-weight: 600;
+        white-space: nowrap;
+        padding-right: var(--td-space-3);
+        width: 1%;
+    }
+
+    .pp-grid__none {
+        color: var(--td-ink-3);
+        padding-left: var(--td-space-4);
+    }
+
+    .pp-open {
+        display: flex;
+        align-items: center;
+        gap: var(--td-space-2);
+        min-height: var(--td-control-h);
+        padding: 0 var(--td-space-3);
+        border: 1px solid var(--td-edge);
+        border-radius: var(--td-radius);
+        background: var(--td-surface);
+        color: var(--td-primary);
+        font-weight: 650;
+        text-decoration: none;
+        transition: background-color var(--td-dur-micro) var(--td-ease-out);
+    }
+
+    .pp-open:hover {
+        background: var(--td-primary-soft);
+        color: var(--td-primary-soft-ink);
+    }
+
+    .pp-open--memo {
+        background: var(--td-sunken);
+    }
+
+    .pp-open__both {
+        font-weight: 400;
+        color: var(--td-ink-2);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+    }
+
+    .pp-open__out {
+        margin-left: auto;
+        flex: none;
+        color: var(--td-ink-3);
+    }
+
+    .pp-jump {
+        margin-left: auto;
+        font-size: var(--td-text-sm);
+        color: var(--td-primary);
+    }
+
+    @media (min-width: 64rem) {
+        .pp-jump {
+            display: none;
+        }
+    }
+
+    @media (max-width: 47.99rem) {
+        .pp-shelf__grades {
+            grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
+            gap: var(--td-space-1);
+        }
+
+        .pp-shelf__all,
+        .pp-spine {
+            min-height: 3.5rem;
+            padding: var(--td-space-2) var(--td-space-2) var(--td-space-1);
+        }
+
+        .pp-shelf__all {
+            flex-direction: row;
+            justify-content: flex-start;
+            align-items: baseline;
+            gap: var(--td-space-2);
+            min-height: var(--td-control-h);
+        }
+
+        .pp-shelf__grade {
+            font-size: var(--td-text-md);
+        }
+    }
+
+    .pp-source {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--td-space-2);
+        margin: 0;
+        font-size: var(--td-text-xs);
+        color: var(--td-ink-2);
+    }
+
+    .pp-source .td-icon {
+        flex: none;
+        margin-top: 0.1em;
+    }
+}

@@ -1,0 +1,84 @@
+<?php
+
+namespace Tests\Feature\Learning;
+
+use App\Domain\Learning\Models\PastPaper;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PastPaperScreenTest extends TestCase
+{
+    use LearningFixtures;
+    use RefreshDatabase;
+
+    private function seedPapers(): void
+    {
+        PastPaper::factory()->create(['title' => 'Paper 1 (English)', 'languages' => ',en,', 'source_url' => 'https://www.education.gov.za/LinkClick.aspx?fileticket=m1en', 'source_url_hash' => PastPaper::hashUrl('m1en')]);
+        PastPaper::factory()->create(['title' => 'Paper 1 (Afrikaans)', 'languages' => ',af,']);
+        PastPaper::factory()->create(['title' => 'Memo 1 (Afrikaans and English)', 'kind' => 'memo', 'languages' => ',af,en,']);
+        PastPaper::factory()->create(['subject_label' => 'Physical Sciences', 'title' => 'Paper 2 (English)', 'paper_number' => 2, 'year' => 2024]);
+        PastPaper::factory()->create(['grade' => 11, 'session' => 'common_paper', 'year' => 2018, 'subject_label' => 'Physical Sciences']);
+        PastPaper::factory()->create(['is_active' => false, 'subject_label' => 'History']);
+    }
+
+    public function test_papers_are_grouped_with_their_memos_and_open_on_the_publishers_site(): void
+    {
+        $this->seedPapers();
+        $this->actingAs($this->learner());
+
+        $response = $this->get('/learning/past-papers')->assertOk();
+        $response->assertSeeText('Past exam papers')
+            ->assertSeeText('3 papers')
+            ->assertSeeText('November 2025')
+            ->assertSee('href="https://www.education.gov.za/LinkClick.aspx?fileticket=m1en"', false)
+            ->assertSee('target="_blank" rel="noopener noreferrer external"', false)
+            ->assertSeeText('opens education.gov.za in a new tab')
+            ->assertSeeText('© Department of Basic Education, copyright reserved. Opens on education.gov.za.')
+            ->assertSeeText('Memorandum')->assertSeeText('Afrikaans and English')
+            ->assertDontSeeText('History');
+
+        // Maths paper 1 (two question papers and one bilingual memo, one row) plus one file each for Physical Sciences paper 2 and the Grade 11 common paper.
+        $this->assertSame(5, preg_match_all('/<a href="https:\/\/www\.education\.gov\.za\/[^"]*"\s+class="pp-open/', $response->getContent()));
+        $this->assertSame(3, substr_count($response->getContent(), 'class="pp-paper"'));
+    }
+
+    public function test_grade_shelf_filters_and_explains_grades_without_papers(): void
+    {
+        $this->seedPapers();
+        $this->actingAs($this->learner());
+
+        $this->get('/learning/past-papers?grade=11')->assertOk()
+            ->assertSeeText('1 paper in Grade 11')
+            ->assertSee('aria-current="page"', false)
+            ->assertSeeText('Common paper 2018');
+
+        $this->get('/learning/past-papers?grade=4')->assertOk()
+            ->assertSeeText('No Grade 4 papers yet');
+
+        $this->get('/learning/past-papers?grade=12&subject=Physical+Sciences')->assertOk()
+            ->assertSeeText('1 paper in Grade 12')->assertSeeText('Paper 2');
+
+        $this->get('/learning/past-papers?language=af&kind=memo')->assertOk()->assertSeeText('1 paper');
+        $this->get('/learning/past-papers?q=nothing-like-this')->assertOk()->assertSeeText('No papers match');
+        $this->get('/learning/past-papers?grade=13')->assertSessionHasErrors('grade');
+    }
+
+    public function test_json_api_returns_grouped_papers(): void
+    {
+        $this->seedPapers();
+        $this->actingAs($this->learner());
+
+        $this->getJson('/api/tutor/learning/past-papers?grade=12')->assertOk()
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.0.subject', 'Mathematics')
+            ->assertJsonPath('data.0.publisher', 'dbe')
+            ->assertJsonCount(3, 'data.0.files')
+            ->assertJsonPath('data.0.files.0.kind', 'question_paper')
+            ->assertJsonPath('data.0.files.2.kind', 'memo');
+    }
+
+    public function test_guests_are_sent_to_sign_in(): void
+    {
+        $this->get('/learning/past-papers')->assertRedirect();
+    }
+}

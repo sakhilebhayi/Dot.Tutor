@@ -21,6 +21,7 @@ return [
                 ['label' => 'Lessons', 'route' => ['learn.lessons', 'marketplace.bookings'], 'icon' => 'calendar', 'match' => ['learn.lessons*', 'marketplace.bookings*', 'sessions.*', 'classroom.*'], 'bottom' => true],
                 ['label' => 'Courses', 'route' => ['learn.courses', 'learning.courses.index'], 'icon' => 'book-open', 'match' => ['learn.courses*', 'courses.*', 'learning.courses.*', 'learning.learn', 'learning.certificates.*'], 'steps' => ['standard', 'dense']],
                 ['label' => 'Study library', 'route' => ['library.index', 'learning.library.index'], 'icon' => 'book-marked', 'match' => ['library.*', 'learning.library.*']],
+                ['label' => 'Past papers', 'route' => 'learning.past-papers.index', 'icon' => 'file', 'match' => 'learning.past-papers.*'],
                 ['label' => 'Practice', 'route' => 'practice.index', 'icon' => 'list-checks', 'match' => ['practice.*', 'learning.assessments.*', 'learning.attempts.*'], 'bottom' => true],
                 ['label' => 'Progress', 'route' => 'learn.progress', 'icon' => 'chart-no-axes-column', 'match' => 'learn.progress*'],
                 ['label' => 'Study assistant', 'young_label' => 'Ask a question', 'route' => 'ai.index', 'icon' => 'circle-help', 'match' => ['ai.index', 'ai.ask', 'ai.interactions.*']],
