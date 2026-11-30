@@ -235,6 +235,10 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      # Larastan boots the app; the encrypted session store needs a key.
+      - name: Generate application key
+        run: php artisan key:generate
+
       - name: PHPStan (level 5, no new errors)
         run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=2G --error-format=github
 
