@@ -260,6 +260,15 @@ The rest are model and relation type-inference gaps (`method.nonObject` 82, `nul
 - **Q-05:** `Curriculum::forPickers()` is the one curricula-with-active-levels query, replacing six copies.
 
 **Q-04 (`BookingFlow`, 931 lines) is deliberately not split.** It is one transactional state machine (request, accept, decline, cancel, hold, approve, pay), covered by the marketplace, money and acceptance suites. A split without behaviour change carries more risk than it removes. The audit recommends extracting it only alongside a feature change that needs it. | Q-02 (the duplicated money actions), Q-05. Open: Q-02 for single-use validations elsewhere (low value), Q-03 (policies; `RouteAuthorizationMapTest` already guards the route map), Q-04 (by decision), Q-06 (Jetstream Teams is in use by the ecosystem team sync, so it stays) |
+| EA-6 deploy | — | Deployed 2026-11-30 17:12 UTC (backup 46470031119, verify 46470166234). Live checks pass | |
+| EA-7 deploy | — | Deployed 2026-11-30 17:35 UTC (run 46472563699; backup 46472262838, verify 46472418146). Live checks pass | |
+| EA-8 | #67 | Operations:
+- **O-02, readiness:** `GET /ready` returns 503 when the database, scheduler (5 min), queue (15 min) or notification deliveries (30 min overdue) stall. Session-less and throttled, for an outside uptime monitor.
+- **O-02, alerts:** an `alert` log channel emails errors to `ALERT_EMAIL`, deduplicated per error per 15 min and capped at 10 an hour.
+- **C-04:** an Accessibility workflow runs axe (`--ci`) and the keyboard journeys on pull requests that change views; it passed on its first CI run.
+- **O-03, restore drill:** run 2026-11-30 with InfoDot `backups.yml` mode `restore-test`, key `tutor` (run 46473824195). Archive `tutor-20261130-172101` (3.1 MB) restored and integrity-checked in **1.87 s** (20.6 MB extracted). The application was never touched.
+
+`R47_OPERATIONS.md` has rows for readiness and alerts. | O-02 (in code), O-03 (drill), C-04. **Needs the owner:** set `ALERT_EMAIL`; point an uptime monitor at `/ready`. O-04 (a failed deploy needs a person) is by design and documented in `R47_OPERATIONS.md` §5 |
 | EA-2/EA-3 deploy | — | Deployed together 2026-11-30 15:40 UTC (run 46452512774; backup 46452196058, verify 46452346366, 147 tables). The deploy workflow always deploys the tip of `main`, and both were already merged. Live: `/up` 200, `/login` → `/sso/login` → InfoDot `/oauth/authorize`, `security.txt` 200, a foreign Host header never reaches the app (the web server answers 301) | |
 
 New finding while checking the deploy log: preflight passes `APP_URL https://tutor.infodot.co.za`, but the booking-readiness line in the same run says "APP_URL is a local address". **F-05 (Low):** a contradictory preflight message, to check in EA-7.
