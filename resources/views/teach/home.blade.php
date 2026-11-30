@@ -80,7 +80,7 @@
             <section aria-labelledby="answer-title">
                 <div class="hm-sech">
                     <h2 id="answer-title">Needs your answer</h2>
-                    <span class="hm-sech__n">{{ $requestCount }} {{ Str::plural('request', $requestCount) }}, {{ count($attention) }} to look at</span>
+                    <span class="hm-sech__n">{{ $requestCount }} {{ Str::plural('request', $requestCount) }}@if (count($attention) > 0), {{ count($attention) }} to look at @else, none needs you now @endif</span>
                     <x-td.button variant="quiet" size="sm" :href="route('teach.bookings')">All bookings</x-td.button>
                 </div>
                 <ul class="hm-rows">

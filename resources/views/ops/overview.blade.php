@@ -148,7 +148,7 @@
             @endif
             <div class="hm-sech hm-gap"><h2 id="learning-title">Learning, last {{ $window }} days</h2></div>
             <dl class="hm-facts">
-                <dt>Course enrolments</dt><dd>{{ $d['learning']['enrolments'] }} <small>{{ $d['learning']['courses_published'] }} courses published</small></dd>
+                <dt>Course enrolments</dt><dd>{{ $d['learning']['enrolments'] }} <small>{{ $d['learning']['courses_published'] }} {{ \Illuminate\Support\Str::plural('course', $d['learning']['courses_published']) }} published</small></dd>
                 <dt>Resources added</dt><dd>{{ $d['learning']['resources_added'] }} <small>{{ $d['learning']['resources_published'] }} published in the library; downloads are not counted</small></dd>
                 <dt>Recommendations</dt><dd>{{ $d['learning']['recommendations'] }} <small>by learners and tutors</small></dd>
                 <dt>Practice attempts</dt><dd>{{ $d['learning']['attempts'] }} <small>submitted quizzes and assessments</small></dd>

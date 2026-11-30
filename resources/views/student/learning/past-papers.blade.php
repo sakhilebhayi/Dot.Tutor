@@ -36,7 +36,7 @@
                             <span class="pp-shelf__count">{{ $count }} <span class="td-sr">{{ \Illuminate\Support\Str::plural('paper', $count) }}</span></span>
                         </a>
                     @else
-                        <span @class(['pp-spine', 'pp-spine--empty', 'td-stage--'.$stageFor($grade)])>
+                        <span @class(['pp-spine', 'pp-spine--empty', 'td-stage--'.$stageFor($grade)]) @if ($currentGrade === $grade) aria-current="page" @endif>
                             <span class="pp-spine__band" aria-hidden="true"></span>
                             <span class="pp-shelf__label">Grade</span><span class="pp-shelf__grade">{{ $grade }}</span>
                             <span class="pp-shelf__count"><span aria-hidden="true">0</span><span class="td-sr">no papers yet</span></span>
