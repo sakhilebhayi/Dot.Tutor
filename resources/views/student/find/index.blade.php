@@ -122,7 +122,7 @@
                                     </div>
                                     <div class="st-match__act">
                                         @if ($row['price'])
-                                            <p class="st-record__price" style="margin:0"><x-td.money :minor="$row['price']['per_hour_minor']" :currency="$row['price']['currency']" per="hour" /></p>
+                                            <p class="st-record__price" style="margin:0">@if ($row['price']['from'] ?? false)<span class="st-small">from </span>@endif<x-td.money :minor="$row['price']['per_hour_minor']" :currency="$row['price']['currency']" per="hour" /></p>
                                         @endif
                                         <x-td.button variant="primary" size="sm" :href="route('marketplace.tutors.show', $tutor['id'])" icon-end="arrow-right">{{ $guest ? 'See profile and prices' : 'See profile and book' }}</x-td.button>
                                     </div>

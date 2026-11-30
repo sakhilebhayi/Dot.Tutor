@@ -27,6 +27,7 @@ class DbePastPaperIndexerTest extends TestCase
         $this->cacheDir = storage_path('framework/testing/past-paper-cache-'.uniqid());
         config([
             'learning.past_papers.dbe_index_url' => self::INDEX,
+            'learning.past_papers.dbe_grades_1_9_index_url' => null,
             'learning.past_papers.cache_dir' => $this->cacheDir,
             'learning.past_papers.delay_seconds' => 0,
         ]);
@@ -162,5 +163,35 @@ class DbePastPaperIndexerTest extends TestCase
 
         $this->assertNotEmpty($slept);
         $this->assertGreaterThan(3.5, max($slept));
+    }
+
+    public function test_grades_one_to_nine_sittings_take_the_grade_from_each_module(): void
+    {
+        $parser = app(DbePaperParser::class);
+
+        $this->assertSame(['year' => 2014, 'session' => 'annual_assessment', 'grade' => null], $parser->describeSitting('2014 ANA tests and memos'));
+        $this->assertSame(['year' => 2013, 'session' => 'exemplar', 'grade' => null], $parser->describeSitting('2013 ANA Exemplars'));
+        $this->assertSame(['year' => 2024, 'session' => 'diagnostic', 'grade' => null], $parser->describeSitting('2024 Diagnostic Test Items (Grades 3, 6, and 9)'));
+        $this->assertSame(12, $parser->describeSitting('2025 November NSC Examination Papers')['grade']);
+
+        $entries = collect($parser->papers($this->fixture('dbe-ana.html'), 'https://www.education.gov.za/Default.aspx?tabid=636',
+            ['year' => 2014, 'session' => 'annual_assessment', 'grade' => null]))->keyBy('title');
+        $row = fn (string $title) => collect($entries[$title])->only(['grade', 'subject_label', 'kind', 'languages'])->all();
+
+        $this->assertSame(['grade' => 1, 'subject_label' => 'Afrikaans Home Language', 'kind' => 'question_paper', 'languages' => ['af']], $row('Grade 1 Afrikaans HL'));
+        $this->assertSame('memo', $entries['Grade 1 Afrikaans HL memo']['kind']);
+        $this->assertSame(['grade' => 9, 'subject_label' => 'Mathematics', 'kind' => 'question_paper', 'languages' => ['en']], $row('Grade 9 English Mathematics'));
+        $this->assertSame('memo', $entries['Grade 9 English Mathematics memo']['kind']);
+        $this->assertSame(['grade' => 3, 'subject_label' => 'Sepedi Home Language', 'kind' => 'question_paper', 'languages' => ['nso']], $row('Sepedi'));
+        $this->assertSame(['grade' => 6, 'subject_label' => 'English First Additional Language', 'kind' => 'question_paper', 'languages' => ['en']], $row('English FAL'));
+        $this->assertSame(['grade' => 6, 'subject_label' => 'Mathematics', 'kind' => 'question_paper', 'languages' => ['af']], $row('Mathematics: Afrikaans'));
+    }
+
+    public function test_pages_about_the_assessments_that_hold_no_papers_are_skipped(): void
+    {
+        $html = '<a href="/LinkClick.aspx?link=765">2015 ANA Assessment Guidelines</a><a href="/LinkClick.aspx?link=636">2014 ANA tests and memos</a>'
+            .'<a href="/x">Annual National Assessment 2014: Report on the ANA of 2014</a>';
+
+        $this->assertSame(['2014 ANA tests and memos'], array_column(app(DbePaperParser::class)->sittings($html, 'https://www.education.gov.za/a.aspx'), 'label'));
     }
 }

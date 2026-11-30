@@ -121,8 +121,10 @@ Owner's answer: "Yes, index and link".
 
 ### Still not covered
 
-- Grades 1-6 papers: the DBE's ANA papers (Grades 1-9) sit on a different page structure and were not indexed in this
-  round. Same rights position as the NSC papers (index and link), so they can be added later.
+- Grades 1-9: added after the audit. The indexer also reads the DBE's Annual National Assessments page: ANA tests and
+  memos 2013-2015, ANA exemplars 2013, and diagnostic test items 2021, 2023 and 2024 (Grades 3, 6, 9). That is 764
+  links in a local run. Not indexed: the 2012 ANA exemplars and the General Education Certificate tests, whose pages
+  use a different layout.
 - Provincial papers: provinces' own sites were not indexed (WCED returned 403). Same rights position.
 - IEB and testpapers.co.za: need permission, not pursued.
 

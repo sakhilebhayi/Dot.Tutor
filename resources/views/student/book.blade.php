@@ -9,7 +9,8 @@
     $key = (string) \Illuminate\Support\Str::uuid();
 @endphp
 <x-student.shell :title="'Book: '.$data['title']">
-    <x-td.page-head :title="$data['title']" :lede="$data['type_label'].' with '.$tutor['name'].' · '.$data['duration_minutes'].' minutes'">
+    {{-- EA-9 U-9: the price is in the opening line too, so a phone shows it before the time picker and the details. --}}
+    <x-td.page-head :title="$data['title']" :lede="$data['type_label'].' with '.$tutor['name'].' · '.$data['duration_minutes'].' minutes · '.($free ? 'free' : \App\Domain\Marketplace\Support\MinorUnits::format((int) $data['price_minor'], (string) $data['currency']))">
         <x-slot:actions>
             <x-td.button variant="quiet" icon="arrow-left" :href="route('marketplace.tutors.show', $tutor['id'])">Back to the profile</x-td.button>
         </x-slot:actions>

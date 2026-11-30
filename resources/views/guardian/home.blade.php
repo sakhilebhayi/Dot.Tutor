@@ -41,7 +41,7 @@
                     @include('guardian.partials.urgent', ['row' => $row])
                 @endforeach
 
-                <div class="hm-sech"><h2 id="waiting-title">Waiting for you</h2>@if ($waiting_total > 0)<span class="hm-sech__n">{{ $waiting_total }} {{ \Illuminate\Support\Str::plural('request', $waiting_total) }}</span>@endif</div>
+                <div @class(['hm-sech', 'hm-gap' => $urgent !== []])><h2 id="waiting-title">Waiting for you</h2>@if ($waiting_total > 0)<span class="hm-sech__n">{{ $waiting_total }} {{ \Illuminate\Support\Str::plural('request', $waiting_total) }}</span>@endif</div>
                 @if ($waiting_total === 0)
                     <div class="hm-empty">
                         <x-td.shelf />
