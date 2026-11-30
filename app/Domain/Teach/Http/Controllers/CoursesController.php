@@ -50,9 +50,7 @@ class CoursesController extends Controller
             'lessons',
         ])->latest('id')->get();
 
-        $sales = OrderLine::query()->where('seller_id', $user->id)->where('purchasable_type', 'course')
-            ->whereHas('order', fn ($q) => $q->whereIn('status', ['paid', 'partially_refunded']))
-            ->selectRaw('purchasable_id, count(*) as n, sum(seller_net_minor) as net')->groupBy('purchasable_id')->get()->keyBy('purchasable_id');
+        $sales = OrderLine::salesFor($user->id, 'course');
 
         return view('teach.courses', [
             'profile' => $profile,

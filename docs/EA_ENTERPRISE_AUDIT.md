@@ -324,9 +324,9 @@ Scored by four independent auditors on `main` at `e80d5c7`, using the brief's we
 - U-10 is not a defect: the head's book-spine band animates in. Captured after the animation, it is a complete shelf drawn on the rule; the auditor's screenshot caught it mid-animation.
 - Grades 1–9 papers: added after EA-9 (#69). The DBE ANA tests and memos (2013–2015), ANA exemplars (2013) and diagnostic test items (2021–2024) are indexed and linked, about 764 files.
 - N-02: shrink the PHPStan baseline by adding model property and relation types.
-- N-03: remaining repeated per-request lookups (`tutor_profiles` exists ×3, `learner_profiles`).
-- N-05, N-06 (code quality): bound tutor material and course lists; one sales-aggregation query.
-- P-07, P-09: cache past-paper facets and reference data; group the `/ops` counts.
+- ~~N-03~~ `User::hasTutorProfile()` is memoised per request: the shell header, role home and search ask once. (`learner_profiles` repeats remain on a learner's first visit only.)
+- ~~N-05, N-06~~: the tutor's uploads are paginated (50); the course list stays whole by design (the bundle form needs every published course). `OrderLine::salesFor()` is the one sales query.
+- ~~P-07, P-09~~: past-paper filter lists are cached per grade under a version the indexer bumps. The `/ops` overview figures are grouped: tutor statuses, resources, room posts and paid-line figures, one query each instead of one per figure.
 - S-09 / HSTS: `includeSubDomains` and dropping `'unsafe-inline'` styles need fleet-wide agreement.
 - Dependabot opened 16 update PRs (#48–#63), including Livewire 3 → 4. None is merged; each needs review, and the Livewire major needs its own migration.
 

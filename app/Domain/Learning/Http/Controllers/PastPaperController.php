@@ -8,6 +8,7 @@ use App\Domain\Learning\Models\PastPaper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -46,21 +47,38 @@ class PastPaperController extends LearningController
             return response()->json(['data' => $papers, 'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()]]);
         }
 
-        $active = PastPaper::query()->where('is_active', true);
-
         return view('student.learning.past-papers', [
             'papers' => $papers,
             'paginator' => $page,
             'filters' => $filters,
-            'gradeCounts' => (clone $active)->selectRaw('grade, COUNT(DISTINCT paper_key) AS papers')->groupBy('grade')->pluck('papers', 'grade')->map(fn ($n) => (int) $n)->all(),
-            'subjectOptions' => (clone $active)->when($filters['grade'] ?? null, fn ($q, $grade) => $q->where('grade', $grade))
-                ->distinct()->orderBy('subject_label')->pluck('subject_label')->mapWithKeys(fn ($s) => [$s => $s])->all(),
-            'yearOptions' => (clone $active)->distinct()->orderByDesc('year')->pluck('year')->mapWithKeys(fn ($y) => [(string) $y => (string) $y])->all(),
-            'paperLanguages' => (clone $active)->distinct()->pluck('languages')
-                ->flatMap(fn ($codes) => array_filter(explode(',', (string) $codes)))->unique()->sort()->values()->all(),
-            'totalPapers' => (clone $active)->distinct()->count('paper_key'),
+            ...$this->facets($filters['grade'] ?? null),
             'textbooks' => $this->textbooks($filters),
         ]);
+    }
+
+    /**
+     * The filter lists and counts, which change only when the indexer runs: cached per grade under a version the indexer
+     * bumps (EA-9 P-07; they were five aggregate queries over the whole catalogue on every view).
+     *
+     * @return array{gradeCounts: array<int, int>, subjectOptions: array<string, string>, yearOptions: array<string, string>, paperLanguages: list<string>, totalPapers: int}
+     */
+    private function facets(int|string|null $grade): array
+    {
+        $version = (int) Cache::get(PastPaper::CACHE_VERSION_KEY, 0);
+
+        return Cache::remember("past-papers:facets:v{$version}:g".($grade ?: 'all'), now()->addHours(6), function () use ($grade): array {
+            $active = PastPaper::query()->where('is_active', true);
+
+            return [
+                'gradeCounts' => (clone $active)->selectRaw('grade, COUNT(DISTINCT paper_key) AS papers')->groupBy('grade')->pluck('papers', 'grade')->map(fn ($n) => (int) $n)->all(),
+                'subjectOptions' => (clone $active)->when($grade, fn ($q, $g) => $q->where('grade', (int) $g))
+                    ->distinct()->orderBy('subject_label')->pluck('subject_label')->mapWithKeys(fn ($s) => [$s => $s])->all(),
+                'yearOptions' => (clone $active)->distinct()->orderByDesc('year')->pluck('year')->mapWithKeys(fn ($y) => [(string) $y => (string) $y])->all(),
+                'paperLanguages' => (clone $active)->distinct()->pluck('languages')
+                    ->flatMap(fn ($codes) => array_filter(explode(',', (string) $codes)))->unique()->sort()->values()->all(),
+                'totalPapers' => (clone $active)->distinct()->count('paper_key'),
+            ];
+        });
     }
 
     /**

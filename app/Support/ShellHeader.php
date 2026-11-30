@@ -48,7 +48,7 @@ final class ShellHeader
     public function account(User $user, string $shell): array
     {
         $showTeams = Jetstream::hasTeamFeatures() && $user->currentTeam
-            && ($user->is_platform_operator || $user->tutorProfile()->exists())
+            && ($user->is_platform_operator || $user->hasTutorProfile())
             && $user->allTeams()->count() > 1;
 
         $unread = $this->unread($user);
