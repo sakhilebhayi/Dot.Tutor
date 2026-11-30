@@ -83,9 +83,11 @@ class ReadinessController extends Controller
         }
         $overdue = DB::table('comms_deliveries')->where('status', 'queued')->whereNotNull('next_attempt_at')
             ->where('next_attempt_at', '<', now()->subMinutes(self::DELIVERY_OVERDUE_MINUTES))->count();
+        // EA-9 N-06: deliveries that gave up count too, or a broken mail server would only ever show as "not overdue".
+        $failed = DB::table('comms_deliveries')->where('status', 'failed')->where('updated_at', '>=', now()->subHour())->count();
 
-        return $overdue === 0
-            ? ['ok' => true, 'detail' => 'none overdue']
-            : ['ok' => false, 'detail' => "{$overdue} overdue by more than ".self::DELIVERY_OVERDUE_MINUTES.' min'];
+        return $overdue === 0 && $failed === 0
+            ? ['ok' => true, 'detail' => 'none overdue, none failed in the last hour']
+            : ['ok' => false, 'detail' => "{$overdue} overdue by more than ".self::DELIVERY_OVERDUE_MINUTES." min, {$failed} failed in the last hour"];
     }
 }

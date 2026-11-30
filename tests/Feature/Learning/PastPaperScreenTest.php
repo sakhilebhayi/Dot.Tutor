@@ -53,7 +53,8 @@ class PastPaperScreenTest extends TestCase
             ->assertSeeText('Common paper 2018');
 
         $this->get('/learning/past-papers?grade=4')->assertOk()
-            ->assertSeeText('No Grade 4 papers yet');
+            ->assertSeeText('No Grade 4 papers yet')
+            ->assertSee('aria-current="page"', false); // EA-9 U-2: a chosen grade is marked even when it has no papers yet
 
         $this->get('/learning/past-papers?grade=12&subject=Physical+Sciences')->assertOk()
             ->assertSeeText('1 paper in Grade 12')->assertSeeText('Paper 2');

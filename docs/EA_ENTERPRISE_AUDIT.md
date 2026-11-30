@@ -269,6 +269,13 @@ The rest are model and relation type-inference gaps (`method.nonObject` 82, `nul
 - **O-03, restore drill:** run 2026-11-30 with InfoDot `backups.yml` mode `restore-test`, key `tutor` (run 46473824195). Archive `tutor-20261130-172101` (3.1 MB) restored and integrity-checked in **1.87 s** (20.6 MB extracted). The application was never touched.
 
 `R47_OPERATIONS.md` has rows for readiness and alerts. | O-02 (in code), O-03 (drill), C-04. **Needs the owner:** set `ALERT_EMAIL`; point an uptime monitor at `/ready`. O-04 (a failed deploy needs a person) is by design and documented in `R47_OPERATIONS.md` §5 |
+| EA-9 | #68 | Independent re-audit (four fresh auditors, given the brief and the code, not the remediation scores) plus fixes for what they found:
+- **N-1:** the team-invitation email escapes the team name, and known minors cannot invite outside addresses.
+- **N-2:** a recent sign-in is required for trust-granting operator actions.
+- **N-06:** `/ready` fails on deliveries that gave up.
+- **N-04:** a foreign-key index guard test.
+- **U-2:** a chosen grade with no papers is marked current.
+- **U-6, U-8:** copy fixes. | see section 6 |
 | EA-2/EA-3 deploy | — | Deployed together 2026-11-30 15:40 UTC (run 46452512774; backup 46452196058, verify 46452346366, 147 tables). The deploy workflow always deploys the tip of `main`, and both were already merged. Live: `/up` 200, `/login` → `/sso/login` → InfoDot `/oauth/authorize`, `security.txt` 200, a foreign Host header never reaches the app (the web server answers 301) | |
 
 New finding while checking the deploy log: preflight passes `APP_URL https://tutor.infodot.co.za`, but the booking-readiness line in the same run says "APP_URL is a local address". **F-05 (Low):** a contradictory preflight message, to check in EA-7.
@@ -276,3 +283,41 @@ New finding while checking the deploy log: preflight passes `APP_URL https://tut
 Deploy note for EA-3: turning on session encryption makes existing session rows unreadable, so everyone signed in is asked to sign in again once (through InfoDot, one click).
 
 Note: `comms:prune` is not in the essential list, so under essential-only mode the retention runs only when the owner lifts the pause or runs it by hand.
+
+## 6. Final scorecard (EA-9, 2026-11-30)
+
+Scored by four independent auditors on `main` at `e80d5c7`, using the brief's weights and evidence only. Each auditor verified the claimed fixes itself. The scores are as they measured them, before the EA-9 fixes in #68. Those fixes close N-1 and N-2 (security), N-06 (operations) and U-2, U-6, U-8 (UX); they are not re-scored here.
+
+| Area | Weight | Initial (EA-0) | Final (EA-9) | Basis |
+| --- | ---: | ---: | ---: | --- |
+| Security and data protection | 20% | 7.0 | **8.2** | No Critical or High. The stranger sweep over 409 parameterised routes found no leak: 2xx only on documented shared routes. All claimed fixes confirmed: composer audit clean, trusted hosts, operator step-up, reset enumeration, login cap, encrypted sessions, `security.txt`. Lost on the team-invitation Markdown injection (N-1, fixed in #68), no step-up on trust approvals (N-2, fixed in #68), HSTS 180 days without subdomains, and CSP `style-src 'unsafe-inline'`. |
+| Functional correctness and regression stability | 15% | 6.5 | **7.5** | 1,358 tests, 0 failed. PHPStan gate green. The last 30 CI runs on main are green. Every route resolves. Lost on: no required checks or reviews on `main` (C-01, owner), and 7 skipped auth-feature tests. |
+| UX/UI quality and usability | 15% | 7.0 | **7.8** | Verified on 12 screens at 390 and 1440 px: consistent Reading Room system, state-driven role homes, honest copy, written empty states, no overflow. Lost on 11 small defects (price shown two ways between find and storefront, young-home hero squeeze at 1440, empty-state hierarchy, a long booking page on phones). Dark theme and 768 px were not reviewed by eye. |
+| Accessibility | 10% | 6.5 | **8.3** | axe in real Chrome: 466 states (light at 390 and 1440, dark at 390), 0 serious or critical, 0 violating nodes, AAA contrast on the young step. Keyboard: all journeys pass (two needed fresh fixtures). Reduced motion 22/22. Accessibility workflow in CI. Lost because no screen reader, real phone, Safari or Firefox was used. |
+| Email and notification reliability | 10% | 6.0 | **3.5** | The code is strong: escaped templates, guardian and payout mail after commit, SMTP timeout, delivery ledger with retries, failures logged, retention. The score falls on production facts the code cannot change: **`MAIL_MAILER=log`, so no email reaches anyone**, and **no operator or safeguarding officer exists**, so incident alerts reach nobody (R-47 owner steps 7 and 9). `comms:prune` is paused under essential-only. |
+| Performance and scalability | 10% | 6.5 | **7.0** | Statement counts stay flat as data grows (find-a-tutor 30 → 30 from 5 to 25 tutors; past papers, library). 288 of 288 foreign keys indexed. Discovery and matching are paged and rotated in SQL. Lost on production SQLite settings not verified (WAL, IMMEDIATE, sessions and cache on the database file; owner `.env`), `/ops` at about 70 statements, and some repeated lookups per page. |
+| Code quality and architecture | 10% | 6.0 | **6.5** | Clear domain layout, shared money FormRequests, one curricula query, route-authorisation map test, PHPStan gate. Lost on the PHPStan baseline still at 469 (no new errors allowed, none removed yet), 194 inline validations, and 900+ line classes on the booking path (kept whole by decision). |
+| Infrastructure and operational reliability | 10% | 5.5 | **5.5** | Strong deploy: restore points, preflight, crontab lock, smoke. Every phase backed up and verified before deploying. Restore drill passed in 1.87 s. `/ready` and the alert channel are in code. Lost because nothing yet alerts a person (no `ALERT_EMAIL`, no uptime monitor, mail is `log`), the production SQLite settings, nightly backups paused under essential-only, and a failed deploy needing a person (by design). |
+| **Weighted total** | 100% | **6.5** | **7.0** | |
+
+**The target of 9.5 is not reached, and the evidence says why.** The code-side findings are closed or decided. The gap is in items only the owner can do. Each would lift the scores directly:
+
+1. **A real mail transport** (`MAIL_MAILER=smtp` with working credentials) and one live send verified to an inbox. Email moves from 3.5 to an estimated 8 or more.
+2. **An administrator and two safeguarding officers** (`ops:grant`), so incident escalation reaches people.
+3. **`ALERT_EMAIL`**, ideally an address not served by the app's own SMTP, and **an uptime monitor on `https://tutor.infodot.co.za/ready`**.
+4. **Host `.env`:** `DB_JOURNAL_MODE=wal`, `DB_TRANSACTION_MODE=IMMEDIATE`, `SESSION_DRIVER=file`, `CACHE_STORE=file`; or the move to PostgreSQL (R-47 step 3).
+5. **Required checks on `main`:** the six CI checks plus Accessibility.
+6. **Essential-only cron:** decide whether nightly backups, `comms:prune`, `tutor:privacy-purge` and `safety:audit-verify` (POPIA retention and the audit-chain check) may run again.
+7. **Paystack keys** (R-47 steps 10–11), so the paid journey can be exercised end to end.
+
+### Remaining code-side items (low)
+
+- U-1: show "from" or the package price when find-a-tutor lists a lower per-hour price than the storefront.
+- U-3, U-4, U-7, U-9 to U-11: young-home layout at 1440, young-step clutter (search hint, apps grid), empty-state hierarchy, a booking summary on phones, the shelf glyph, guardian spacing.
+- N-02: shrink the PHPStan baseline by adding model property and relation types.
+- N-03: remaining repeated per-request lookups (`tutor_profiles` exists ×3, `learner_profiles`).
+- N-05, N-06 (code quality): bound tutor material and course lists; one sales-aggregation query.
+- P-07, P-09: cache past-paper facets and reference data; group the `/ops` counts.
+- S-09 / HSTS: `includeSubDomains` and dropping `'unsafe-inline'` styles need fleet-wide agreement.
+- Dependabot opened 16 update PRs (#48–#63), including Livewire 3 → 4. None is merged; each needs review, and the Livewire major needs its own migration.
+

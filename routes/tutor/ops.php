@@ -37,9 +37,9 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
 
         Route::get('/verification', [VerificationController::class, 'index'])->name('verification');
         Route::get('/verification/tutors/{tutorProfile}', [VerificationController::class, 'tutor'])->whereNumber('tutorProfile')->name('verification.tutor');
-        Route::post('/verification/qualifications/{qualification}', [VerificationController::class, 'decide'])->whereNumber('qualification')->name('verification.decide');
-        Route::post('/verification/tutors/{tutorProfile}/level', [VerificationController::class, 'level'])->whereNumber('tutorProfile')->name('verification.level');
-        Route::post('/verification/tutors/{tutorProfile}/standing', [VerificationController::class, 'standing'])->whereNumber('tutorProfile')->name('verification.standing');
+        Route::post('/verification/qualifications/{qualification}', [VerificationController::class, 'decide'])->whereNumber('qualification')->middleware('tutor.recent-auth:operator')->name('verification.decide');
+        Route::post('/verification/tutors/{tutorProfile}/level', [VerificationController::class, 'level'])->whereNumber('tutorProfile')->middleware('tutor.recent-auth:operator')->name('verification.level');
+        Route::post('/verification/tutors/{tutorProfile}/standing', [VerificationController::class, 'standing'])->whereNumber('tutorProfile')->middleware('tutor.recent-auth:operator')->name('verification.standing');
 
         Route::get('/safeguarding', [SafeguardingController::class, 'queue'])->name('safeguarding');
         Route::get('/safeguarding/reports/{report}', [SafeguardingController::class, 'report'])->whereNumber('report')->name('safeguarding.reports.show');
@@ -53,8 +53,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::post('/safeguarding/integrity/{case}', [SafeguardingController::class, 'decideCase'])->whereNumber('case')->name('safeguarding.integrity.decide');
         Route::get('/safeguarding/minors', [SafeguardingController::class, 'minors'])->name('safeguarding.minors');
         Route::get('/safeguarding/screening', [SafeguardingController::class, 'screening'])->name('safeguarding.screening');
-        Route::post('/safeguarding/screening/{user}', [SafeguardingController::class, 'recordScreening'])->whereNumber('user')->name('safeguarding.screening.store');
-        Route::post('/safeguarding/screening/checks/{check}/review', [SafeguardingController::class, 'reviewScreening'])->whereNumber('check')->name('safeguarding.screening.review');
+        Route::post('/safeguarding/screening/{user}', [SafeguardingController::class, 'recordScreening'])->whereNumber('user')->middleware('tutor.recent-auth:operator')->name('safeguarding.screening.store');
+        Route::post('/safeguarding/screening/checks/{check}/review', [SafeguardingController::class, 'reviewScreening'])->whereNumber('check')->middleware('tutor.recent-auth:operator')->name('safeguarding.screening.review');
         Route::post('/safeguarding/screening/checks/{check}/revoke', [SafeguardingController::class, 'revokeScreening'])->whereNumber('check')->name('safeguarding.screening.revoke');
 
         Route::get('/audit', AuditController::class)->name('audit');

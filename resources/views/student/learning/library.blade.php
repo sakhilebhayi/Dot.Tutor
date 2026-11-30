@@ -32,7 +32,8 @@
 
             <x-td.panel :title="! empty($f['mine']) ? 'Your uploads' : $paginator->total().' '.\Illuminate\Support\Str::plural('item', $paginator->total())" flush>
                 @if ($resources->isEmpty())
-                    <x-td.state kind="empty" title="Nothing matches yet">Shared material appears here as soon as it is uploaded. Try fewer filters, or share something yourself.</x-td.state>
+                    @php $filtered = collect($f)->except('mine')->filter(fn ($v) => $v !== null && $v !== '')->isNotEmpty(); @endphp
+                    <x-td.state kind="empty" :title="$filtered ? 'Nothing matches yet' : 'Nothing shared yet'">Shared material appears here as soon as it is uploaded. @if ($filtered) Try fewer filters, or share something yourself. @else Be the first to share something. @endif</x-td.state>
                 @else
                     <ul class="st-list">
                         @foreach ($resources as $resource)

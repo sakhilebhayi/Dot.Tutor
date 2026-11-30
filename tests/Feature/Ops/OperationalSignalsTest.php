@@ -36,6 +36,13 @@ class OperationalSignalsTest extends TestCase
         $this->get('/ready')->assertStatus(503)->assertJsonPath('status', 'degraded')->assertJsonPath('checks.deliveries.ok', false);
 
         DB::table('comms_deliveries')->delete();
+        DB::table('comms_deliveries')->insert([
+            'event_key' => Str::uuid()->toString(), 'user_id' => $user->id, 'channel' => 'email', 'category' => 'lessons', 'type' => 't',
+            'status' => 'failed', 'reason' => 'smtp_refused', 'attempts' => 5, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->get('/ready')->assertStatus(503)->assertJsonPath('checks.deliveries.ok', false);
+
+        DB::table('comms_deliveries')->delete();
         config(['queue.default' => 'database']);
         DB::table('jobs')->insert(['queue' => 'default', 'payload' => '{}', 'attempts' => 0, 'available_at' => time(), 'created_at' => time() - ReadinessController::QUEUE_MAX_AGE - 60]);
         $this->get('/ready')->assertStatus(503)->assertJsonPath('checks.queue.ok', false);

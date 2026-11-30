@@ -17,6 +17,12 @@ class RefusedActionMessageTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->signedInRecently(); // operator trust and money actions need a recent sign-in (EA audit S-03, N-2)
+    }
+
     public function test_a_refused_screening_review_tells_the_reviewer_why(): void
     {
         $recorder = User::factory()->create();

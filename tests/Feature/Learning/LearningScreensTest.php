@@ -85,7 +85,7 @@ class LearningScreensTest extends TestCase
     {
         $tutor = $this->approvedTutor();
         $this->actingAs($tutor);
-        $this->get('/learning/library')->assertOk()->assertSee('Share material')->assertSee('Nothing matches yet');
+        $this->get('/learning/library')->assertOk()->assertSee('Share material')->assertSee('Nothing shared yet')->assertDontSee('Try fewer filters'); // EA-9 U-8: no filter is set, so the empty state does not tell people to remove one
         $this->post('/learning/library', [
             'title' => 'Cell diagram', 'type' => 'diagram', 'ownership' => 'own_work', 'licence' => 'cc_by', 'is_free' => '1',
             'rights_confirmed' => '1', 'file' => $this->pdfUpload(),

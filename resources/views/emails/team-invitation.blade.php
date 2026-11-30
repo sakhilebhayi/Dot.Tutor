@@ -1,5 +1,6 @@
 @component('mail::message')
-{{ __('You have been invited to join the :team team!', ['team' => $invitation->team->name]) }}
+{{-- EA audit N-1: the team name is whatever its owner typed; escaped so it can never become a link or formatting. --}}
+{{ __('You have been invited to join the :team team!', ['team' => \App\Domain\Comms\Mail\MarkdownText::escape($invitation->team->name)]) }}
 
 @if (Laravel\Fortify\Features::enabled(Laravel\Fortify\Features::registration()))
 {{ __('If you do not have an account, you may create one by clicking the button below. After creating an account, you may click the invitation acceptance button in this email to accept the team invitation:') }}
