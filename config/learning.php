@@ -57,4 +57,24 @@ return [
         'attempts' => (int) env('LEARNING_THROTTLE_ATTEMPTS', 30),
         'reports' => (int) env('LEARNING_THROTTLE_REPORTS', 10),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Past-paper catalogue indexer (docs/LIBRARY_RIGHTS_CHECK.md)
+    |--------------------------------------------------------------------------
+    |
+    | Index and link only: the indexer reads publisher listing pages and records links, it never downloads papers.
+    | It runs as a one-off artisan command (cron is essential-only). Generic user agent, robots.txt respected,
+    | a pause between requests, and a disk cache outside git so re-runs do not hit the publisher again.
+    |
+    */
+
+    'past_papers' => [
+        'dbe_index_url' => env('PAST_PAPERS_DBE_INDEX_URL', 'https://www.education.gov.za/Curriculum/NationalSeniorCertificate(NSC)Examinations/NSCPastExaminationpapers.aspx'),
+        'user_agent' => env('PAST_PAPERS_USER_AGENT', 'Mozilla/5.0 (compatible; StudyLibraryIndexer/1.0)'),
+        'delay_seconds' => (float) env('PAST_PAPERS_DELAY_SECONDS', 4),
+        'cache_dir' => env('PAST_PAPERS_CACHE_DIR', storage_path('app/private/past-paper-cache')),
+        'cache_hours' => (int) env('PAST_PAPERS_CACHE_HOURS', 72),
+        'timeout_seconds' => (int) env('PAST_PAPERS_TIMEOUT_SECONDS', 30),
+    ],
 ];
