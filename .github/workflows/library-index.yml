@@ -1,0 +1,80 @@
+name: Library index
+
+# Run the past-paper indexer on the host (docs/LIBRARY_RIGHTS_CHECK.md): `php artisan library:index-dbe`, which records
+# links and metadata from the Department of Basic Education's past-paper pages and never downloads the papers. A
+# one-off command because cron runs essential jobs only. Fixed command on purpose: the only choices are a dry run and
+# ignoring the page cache. This workflow must never become a general remote shell.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Parse and report without writing'
+        type: boolean
+        default: false
+      fresh:
+        description: 'Ignore the page cache (re-read every page from the DBE)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: tutor-library-index
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  index:
+    name: Index DBE past papers
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Locate the app on the host
+        # DEPLOY_PATH is optional. Without it the app is found as the single
+        # `artisan` within two levels of the docroot ~/<DEPLOY_HOST>; zero or
+        # several is an error, not a guess.
+        run: |
+          APP="${{ secrets.DEPLOY_PATH }}"
+          if [ -z "$APP" ]; then
+            APP="$(ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+                "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" \
+                SITE="${{ secrets.DEPLOY_HOST }}" \
+                'bash -s' <<'FIND'
+          set -euo pipefail
+          D="$HOME/$SITE"
+          A="$(find "$D" -maxdepth 2 -name artisan -type f -exec dirname {} \; | sort -u)"
+          if [ "$(printf '%s\n' "$A" | grep -c .)" != 1 ]; then
+            echo "expected exactly one Laravel app under the docroot, found: ${A:-none}" >&2
+            exit 1
+          fi
+          printf '%s\n' "$A"
+          FIND
+            )"
+          fi
+          echo "APP_PATH=$APP" >> "$GITHUB_ENV"
+          echo "App directory: ${APP#/home/}"
+
+      - name: Run the indexer
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          FRESH: ${{ inputs.fresh }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 \
+              "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" \
+              DEPLOY_PATH="$APP_PATH" DRY_RUN="$DRY_RUN" FRESH="$FRESH" \
+              'bash -s' <<'INDEX'
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          ARGS=(--no-interaction)
+          [ "$DRY_RUN" = "true" ] && ARGS+=(--dry-run)
+          [ "$FRESH" = "true" ] && ARGS+=(--fresh)
+          php artisan library:index-dbe "${ARGS[@]}"
+          INDEX
