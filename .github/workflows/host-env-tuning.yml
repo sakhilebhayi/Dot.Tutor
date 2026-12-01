@@ -1,0 +1,100 @@
+name: Host Env Tuning
+
+# One fixed job for the audit's SQLite settings (docs/EA_ENTERPRISE_AUDIT.md P-02/P-03) in the Tutor host .env:
+#   DB_JOURNAL_MODE=wal        readers run beside the single writer
+#   DB_TRANSACTION_MODE=IMMEDIATE  the write lock is taken at BEGIN, so a read that turns into a write cannot deadlock
+#   SESSION_DRIVER=file        session writes leave the SQLite file (existing sessions end: people sign in again)
+#   CACHE_STORE=file           cache writes leave the SQLite file (caches and rate limits start empty)
+# - mode=check reports the current values and the live journal mode, changes nothing.
+# - mode=apply backs up .env (.env.bak-tuning, 600), writes the four keys, refreshes the config cache and reports the
+#   journal mode the database now runs.
+# - mode=rollback restores .env.bak-tuning, refreshes the config cache and puts the journal back to DELETE.
+# Values other than these four are never printed. Fixed command on purpose: never a general remote shell.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check, apply or rollback'
+        required: true
+        default: check
+        type: choice
+        options: [check, apply, rollback]
+
+concurrency:
+  group: tutor-host-env
+  cancel-in-progress: false
+
+jobs:
+  tune:
+    name: SQLite, session and cache settings
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Run on the host
+        env:
+          MODE: ${{ github.event.inputs.mode }}
+        run: |
+          case "$MODE" in check|apply|rollback) ;; *) echo "::error::mode must be check, apply or rollback"; exit 1 ;; esac
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+              "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" \
+              SITE="${{ secrets.DEPLOY_HOST }}" APP_OVERRIDE="${{ secrets.DEPLOY_PATH }}" MODE="$MODE" \
+              'bash -s' <<'REMOTE'
+          set -euo pipefail
+          APP="${APP_OVERRIDE:-}"
+          if [ -z "$APP" ]; then
+            APP="$(find "$HOME/$SITE" -maxdepth 2 -name artisan -type f -exec dirname {} \; 2>/dev/null | sort -u)"
+            [ "$(printf '%s\n' "$APP" | grep -c .)" = 1 ] || { echo "::error::expected one Laravel app under the docroot, found: ${APP:-none}"; exit 1; }
+          fi
+          cd "$APP"; [ -f .env ] || { echo "::error::no .env"; exit 1; }
+          echo "App: ${APP#$HOME/}"
+          val() { { grep -E "^$1=" .env || true; } | tail -1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//'; }
+          setkey() { { grep -vE "^$1=" .env || true; } > .env.tmp; printf '%s=%s\n' "$1" "$2" >> .env.tmp; mv .env.tmp .env; }
+          probe() { # prints driver, journal mode, transaction mode, session and cache stores as Laravel sees them
+            php -r '
+              require "vendor/autoload.php";
+              $app = require "bootstrap/app.php";
+              $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+              $db = Illuminate\Support\Facades\DB::connection();
+              $jm = $db->getDriverName() === "sqlite" ? $db->select("pragma journal_mode")[0]->journal_mode : "n/a";
+              printf("driver=%s journal_mode=%s transaction_mode=%s session=%s cache=%s\n", $db->getDriverName(), $jm,
+                config("database.connections.sqlite.transaction_mode"), config("session.driver"), config("cache.default"));'
+          }
+          show() {
+            for k in DB_CONNECTION DB_JOURNAL_MODE DB_TRANSACTION_MODE SESSION_DRIVER CACHE_STORE; do printf '%-20s %s\n' "$k" "$(val $k)"; done
+            echo "live: $(probe)"
+          }
+          echo "== before"; show
+          case "$MODE" in
+            check) echo "mode=check: nothing changed."; exit 0 ;;
+            apply)
+              [ "$(val DB_CONNECTION)" = sqlite ] || { echo "::error::DB_CONNECTION is not sqlite; these settings are for SQLite only."; exit 1; }
+              mkdir -p storage/framework/sessions storage/framework/cache/data
+              [ -w storage/framework/sessions ] && [ -w storage/framework/cache/data ] || { echo "::error::session or cache folder not writable"; exit 1; }
+              cp .env .env.bak-tuning; chmod 600 .env.bak-tuning
+              setkey DB_JOURNAL_MODE wal
+              setkey DB_TRANSACTION_MODE IMMEDIATE
+              setkey SESSION_DRIVER file
+              setkey CACHE_STORE file
+              chmod 600 .env
+              php artisan config:cache >/dev/null && echo "config cache refreshed"
+              ;;
+            rollback)
+              [ -f .env.bak-tuning ] || { echo "::error::no .env.bak-tuning to restore"; exit 1; }
+              cp .env.bak-tuning .env; chmod 600 .env
+              php artisan config:cache >/dev/null && echo "config cache refreshed"
+              php -r '
+                require "vendor/autoload.php";
+                $app = require "bootstrap/app.php";
+                $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+                echo "journal set to ".Illuminate\Support\Facades\DB::select("pragma journal_mode=delete")[0]->journal_mode."\n";' || true
+              ;;
+          esac
+          echo "== after"; show
+          REMOTE
