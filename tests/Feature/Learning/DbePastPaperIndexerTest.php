@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Learning;
 
+use App\Domain\Learning\Enums\PaperSession;
 use App\Domain\Learning\Library\DbePaperParser;
 use App\Domain\Learning\Library\PoliteFetcher;
 use App\Domain\Learning\Models\PastPaper;
@@ -185,6 +186,49 @@ class DbePastPaperIndexerTest extends TestCase
         $this->assertSame(['grade' => 3, 'subject_label' => 'Sepedi Home Language', 'kind' => 'question_paper', 'languages' => ['nso']], $row('Sepedi'));
         $this->assertSame(['grade' => 6, 'subject_label' => 'English First Additional Language', 'kind' => 'question_paper', 'languages' => ['en']], $row('English FAL'));
         $this->assertSame(['grade' => 6, 'subject_label' => 'Mathematics', 'kind' => 'question_paper', 'languages' => ['af']], $row('Mathematics: Afrikaans'));
+    }
+
+    public function test_2012_exemplar_sets_are_read_past_an_older_container_and_keep_their_set(): void
+    {
+        $entries = collect(app(DbePaperParser::class)->papers($this->fixture('dbe-ana-2012.html'), 'https://www.education.gov.za/Default.aspx?tabid=602',
+            app(DbePaperParser::class)->describeSitting('2012 ANA Exemplars')));
+        $row = fn (string $url) => collect($entries->firstWhere('source_url', $url))
+            ->only(['grade', 'year', 'session', 'subject_label', 'variant', 'kind', 'languages'])->all();
+        $base = 'https://www.education.gov.za/LinkClick.aspx?fileticket=';
+
+        $this->assertCount(5, $entries);
+        $this->assertSame(['grade' => 1, 'year' => 2012, 'session' => 'exemplar', 'subject_label' => 'Afrikaans Home Language', 'variant' => 'Set 2', 'kind' => 'question_paper', 'languages' => ['af']], $row($base.'S2AF%3d&tabid=602'));
+        $this->assertSame('memo', $row($base.'S2AFM%3d&tabid=602')['kind']);
+        $this->assertSame('Set 3', $row($base.'S3AF%3d&tabid=602')['variant']);
+        // DBE spells Xitsonga "Xistonga" on this page.
+        $this->assertSame(['ts'], $row($base.'S2TS%3d&tabid=602')['languages']);
+        $this->assertSame(['grade' => 3, 'year' => 2012, 'session' => 'exemplar', 'subject_label' => 'Mathematics', 'variant' => 'Set 2', 'kind' => 'question_paper', 'languages' => ['en']], $row($base.'S2M3%3d&tabid=602'));
+    }
+
+    public function test_gec_tests_are_grade_9_and_read_from_link_lists(): void
+    {
+        $parser = app(DbePaperParser::class);
+
+        $this->assertSame(['year' => 2024, 'session' => 'gec', 'grade' => 9], $parser->describeSitting('2024 GEC Tests'));
+        $index = '<a href="/LinkClick.aspx?link=https%3a%2f%2fwww.education.gov.za%2fGECTests2024.aspx&amp;tabid=569">2024 GEC Tests</a>';
+        $this->assertSame([['url' => 'https://www.education.gov.za/GECTests2024.aspx', 'label' => '2024 GEC Tests', 'year' => 2024, 'session' => 'gec', 'grade' => 9]],
+            $parser->sittings($index, 'https://www.education.gov.za/a.aspx'));
+
+        $entries = collect($parser->papers($this->fixture('dbe-gec.html'), 'https://www.education.gov.za/GECTests2024.aspx',
+            $parser->describeSitting('2024 GEC Tests')));
+        $row = fn (string $ticket) => collect($entries->firstWhere('source_url', "https://www.education.gov.za/LinkClick.aspx?fileticket={$ticket}%3d&tabid=5153&mid=".(str_starts_with($ticket, 'DA') ? '13537' : (str_ends_with($ticket, 'P1M') ? '13536' : '13535'))))
+            ->only(['grade', 'session', 'subject_label', 'variant', 'paper_number', 'kind', 'languages'])->all();
+
+        $this->assertCount(7, $entries, 'Only file links count; navigation links and HTML modules are ignored.');
+        $this->assertSame(['grade' => 9, 'session' => 'gec', 'subject_label' => 'Afrikaans First Additional Language', 'variant' => null, 'paper_number' => null, 'kind' => 'question_paper', 'languages' => ['af']], $row('AFFAL'));
+        $this->assertSame(['grade' => 9, 'session' => 'gec', 'subject_label' => 'Mathematics', 'variant' => null, 'paper_number' => 1, 'kind' => 'question_paper', 'languages' => ['en']], $row('MEP1'));
+        $this->assertSame(['grade' => 9, 'session' => 'gec', 'subject_label' => 'Mathematics', 'variant' => null, 'paper_number' => 1, 'kind' => 'memo', 'languages' => ['en']], $row('MEP1M'));
+        $this->assertSame('Natural Sciences', $row('AFNS')['subject_label']);
+        $this->assertSame(['af'], $row('AFNS')['languages']);
+        $this->assertSame(['Social Sciences', 'History'], [$row('SSHE')['subject_label'], $row('SSHE')['variant']]);
+        $this->assertSame(['Creative Arts', 'Dance', 'question_paper'], [$row('DAE')['subject_label'], $row('DAE')['variant'], $row('DAE')['kind']]);
+        $this->assertSame('memo', $row('DAEM')['kind']);
+        $this->assertSame('General Education Certificate', PaperSession::Gec->label());
     }
 
     public function test_pages_about_the_assessments_that_hold_no_papers_are_skipped(): void

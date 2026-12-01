@@ -13,6 +13,7 @@ enum PaperSession: string
     case CommonPaper = 'common_paper';
     case AnnualAssessment = 'annual_assessment';
     case Diagnostic = 'diagnostic';
+    case Gec = 'gec';
     case Other = 'other';
 
     /** @return list<string> */
@@ -32,6 +33,7 @@ enum PaperSession: string
             self::CommonPaper => 'Common paper',
             self::AnnualAssessment => 'Annual National Assessment',
             self::Diagnostic => 'Diagnostic test',
+            self::Gec => 'General Education Certificate',
             self::Other => 'Other',
         };
     }
