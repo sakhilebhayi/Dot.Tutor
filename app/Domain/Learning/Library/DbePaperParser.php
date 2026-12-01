@@ -25,6 +25,7 @@ class DbePaperParser
         'siswati' => ['siSwati', 'ss'],
         'tshivenda' => ['Tshivenda', 've'],
         'xitsonga' => ['Xitsonga', 'ts'],
+        'xistonga' => ['Xitsonga', 'ts'], // DBE's spelling on the 2012 exemplars
         'south african sign language' => ['South African Sign Language', 'sgn'],
         'sasl' => ['South African Sign Language', 'sgn'],
     ];
@@ -56,7 +57,7 @@ class DbePaperParser
             if (! preg_match('/\b(19|20)\d{2}\b/', $label) && ! preg_match('/common paper/i', $label)) {
                 continue;
             }
-            if (! preg_match('/exam|paper|exemplar|common|ana tests|diagnostic test items/i', $label)) {
+            if (! preg_match('/exam|paper|exemplar|common|ana tests|diagnostic test items|\bGEC\b|general education certificate/i', $label)) {
                 continue;
             }
             // Pages about the assessments that hold no papers.
@@ -80,9 +81,12 @@ class DbePaperParser
             ? (int) $m[1] : null;
         // Grades 1-9 pages (ANA tests and exemplars, diagnostic items) cover several grades: each module names its own.
         $multiGrade = (bool) preg_match('/\bANA\b|annual national|diagnostic|grades\s/i', $label);
-        $grade = preg_match('/grade\s*(1[0-2]|[1-9])\b/i', $label, $g) ? (int) $g[1] : ($multiGrade ? null : 12);
+        // The GEC (General Education Certificate) is written at the end of Grade 9.
+        $isGec = (bool) preg_match('/\bGEC\b|general education certificate/i', $label);
+        $grade = preg_match('/grade\s*(1[0-2]|[1-9])\b/i', $label, $g) ? (int) $g[1] : ($isGec ? 9 : ($multiGrade ? null : 12));
 
         $session = match (true) {
+            $isGec => 'gec',
             (bool) preg_match('/diagnostic/i', $label) => 'diagnostic',
             (bool) preg_match('/\bANA\b|annual national/i', $label) && ! preg_match('/exemplar/i', $label) => 'annual_assessment',
             (bool) preg_match('/common paper/i', $label) => 'common_paper',
@@ -106,9 +110,13 @@ class DbePaperParser
     public function papers(string $html, string $pageUrl, array $sitting): array
     {
         $entries = [];
-        preg_match_all('/DnnModule-DNN_Documents DnnModule-(\d+).*?eds_containerTitle">(.*?)<\/span>(.*?)End_Module_\1/s', $html, $modules, PREG_SET_ORDER);
-        foreach ($modules as [, , $moduleTitle, $body]) {
-            $module = $this->text($moduleTitle);
+        foreach ($this->modules($html) as ['title' => $module, 'body' => $body, 'links' => $isLinkList]) {
+            // 2012 ANA exemplars: "GRADE 3 NUMERACY set 2". The set keeps each set's paper and memo paired.
+            $set = null;
+            if (preg_match('/\s*\bset\s*(\d+)\b\s*/i', $module, $sm)) {
+                $set = 'Set '.$sm[1];
+                $module = trim(str_replace($sm[0], ' ', $module));
+            }
             $moduleYear = preg_match('/:\s*((?:19|20)\d{2})\s*$/', $module, $y) ? (int) $y[1] : null;
             // "Grade 1 literacy", "GRADE 9 NUMERACY", "Grade 3: Mathematics": the module's own grade, then its subject part.
             $moduleGrade = null;
@@ -119,7 +127,11 @@ class DbePaperParser
             $module = trim(preg_replace('/\s*:\s*[\d\s\-]+$/', '', $module) ?? $module);
             $module = trim(preg_replace('/\s*\((final|revised)\)\s*$/i', '', $module) ?? $module);
 
-            preg_match_all('/ctlTitle_\d+"\s+href="([^"]+)"[^>]*>(.*?)<\/a>/s', $body, $files, PREG_SET_ORDER);
+            // Documents modules name each file in a TitleCell link; link-list modules (GEC tests) are plain file links.
+            $filePattern = $isLinkList
+                ? '/<a\b[^>]*href="([^"]*fileticket=[^"]*)"[^>]*>(.*?)<\/a>/s'
+                : '/ctlTitle_\d+"\s+href="([^"]+)"[^>]*>(.*?)<\/a>/s';
+            preg_match_all($filePattern, $body, $files, PREG_SET_ORDER);
             foreach ($files as [, $href, $rawTitle]) {
                 $title = $this->text($rawTitle);
                 $url = $this->resolveLink(html_entity_decode($href, ENT_QUOTES | ENT_HTML5), $pageUrl);
@@ -137,12 +149,107 @@ class DbePaperParser
                     continue;
                 }
 
+                $file = $sitting['session'] === 'gec' ? $this->describeGecFile($module, $title) : $this->describeFile($module, $title);
+                if ($set !== null) {
+                    $file['variant'] = trim($set.' '.($file['variant'] ?? ''));
+                }
                 $entries[] = ['publisher' => 'dbe', 'grade' => $grade, 'year' => $year, 'session' => $sitting['session'],
-                    'title' => $title, 'source_url' => $url, 'source_page_url' => $pageUrl] + $this->describeFile($module, $title);
+                    'title' => $title, 'source_url' => $url, 'source_page_url' => $pageUrl] + $file;
             }
         }
 
         return $entries;
+    }
+
+    /**
+     * The file modules on a page, each read only up to its own end marker, so one module in an older container (the
+     * 2012 exemplars' first module uses "title01" and has no files) cannot swallow its neighbours.
+     *
+     * @return list<array{title: string, body: string, links: bool}>
+     */
+    private function modules(string $html): array
+    {
+        $modules = [];
+        preg_match_all('/DnnModule-(DNN_Documents|DNN_Links) DnnModule-(\d+)/', $html, $starts, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+        foreach ($starts as $start) {
+            $from = $start[0][1] + strlen($start[0][0]);
+            $end = strpos($html, 'End_Module_'.$start[2][0], $from);
+            if ($end === false) {
+                continue;
+            }
+            $chunk = substr($html, $from, $end - $from);
+            if (! preg_match('/class="(?:eds_containerTitle|title01)">(.*?)<\/span>/s', $chunk, $t, PREG_OFFSET_CAPTURE)) {
+                continue;
+            }
+            $modules[] = [
+                'title' => $this->text($t[1][0]),
+                'body' => substr($chunk, $t[0][1] + strlen($t[0][0])),
+                'links' => $start[1][0] === 'DNN_Links',
+            ];
+        }
+
+        return $modules;
+    }
+
+    /** GEC (General Education Certificate) subject abbreviations in Grade 9 file names, to [subject, variant]. */
+    private const GEC_SUBJECTS = [
+        'maths' => ['Mathematics', null],
+        'mathematics' => ['Mathematics', null],
+        'ems' => ['Economic and Management Sciences', null],
+        'ns' => ['Natural Sciences', null],
+        'lo' => ['Life Orientation', null],
+        'technology' => ['Technology', null],
+        'ss' => ['Social Sciences', null],
+        'geography' => ['Social Sciences', 'Geography'],
+        'history' => ['Social Sciences', 'History'],
+        'dance' => ['Creative Arts', 'Dance'],
+        'drama' => ['Creative Arts', 'Drama'],
+        'music' => ['Creative Arts', 'Music'],
+        'visual' => ['Creative Arts', 'Visual Arts'],
+    ];
+
+    /**
+     * GEC Grade 9 file names: "Grade 9 Maths English Paper 1", "Grade 9 SS History Afrikaans", "Grade 9 Afrikaans NS",
+     * "Grade 9 Dance English Memo", "Grade 9 Sepedi FAL". A module titled "Memos" holds memos.
+     *
+     * @return array{subject_label: string, variant: ?string, paper_number: ?int, kind: string, languages: list<string>}
+     */
+    public function describeGecFile(string $module, string $title): array
+    {
+        $words = preg_split('/\s+/', mb_strtolower(trim(preg_replace('/^grade\s*\d{1,2}\b/i', '', $title) ?? $title))) ?: [];
+        $kind = in_array('memo', $words, true) || preg_match('/^memos?$/i', trim($module)) ? 'memo' : 'question_paper';
+        $paperNumber = preg_match('/\bpaper\s*(\d)\b/i', $title, $n) ? (int) $n[1] : null;
+        $language = collect($words)->map(fn (string $w) => self::LANGUAGES[$w] ?? null)->filter()->first();
+        $tier = collect($words)->map(fn (string $w) => self::TIERS[$w] ?? null)->filter()->first();
+
+        $subject = null;
+        $variant = null;
+        foreach ($words as $word) {
+            if (isset(self::GEC_SUBJECTS[$word])) {
+                [$subject, $wordVariant] = self::GEC_SUBJECTS[$word];
+                $variant = $wordVariant ?? $variant;
+            }
+        }
+
+        if ($subject === null && $language !== null) {
+            // A language paper: "Sepedi FAL".
+            return [
+                'subject_label' => $tier !== null ? "{$language[0]} {$tier}" : $language[0],
+                'variant' => null,
+                'paper_number' => $paperNumber,
+                'kind' => $kind,
+                'languages' => [$language[1]],
+            ];
+        }
+
+        return [
+            'subject_label' => $subject ?? trim(preg_replace('/\b(memo|paper\s*\d)\b/i', '', $title) ?? $title),
+            'variant' => $variant,
+            'paper_number' => $paperNumber,
+            'kind' => $kind,
+            // The language a content subject is written in.
+            'languages' => $language !== null ? [$language[1]] : [],
+        ];
     }
 
     /** @return array{subject_label: string, variant: ?string, paper_number: ?int, kind: string, languages: list<string>} */
