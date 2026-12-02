@@ -47,7 +47,7 @@ jobs:
           coverage: none
           extensions: sqlite3, pdo_sqlite, mbstring, intl, bcmath, curl, gd, fileinfo, openssl
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
