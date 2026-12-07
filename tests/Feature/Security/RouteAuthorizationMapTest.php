@@ -76,6 +76,13 @@ class RouteAuthorizationMapTest extends TestCase
         'dotsso.claim.resend' => 'R-54 claim code resend (throttled per address and IP)',
         'dotsso.claim.cancel' => 'R-54 claim cancel',
         'dotsso.backchannel' => 'R-54 InfoDot back-channel logout (signed logout token verified)',
+        // R-81: the Dot Connect package's routes. Server to server only: 404 unless DOTCONNECT_ENABLED, and every
+        // request must carry a pass InfoDot signed for Dot.Tutor (no session, no cookie; throttled).
+        'dotconnect.events' => 'R-81 InfoDot tells Dot.Tutor a person or company changed (InfoDot-signed pass with the events scope)',
+        'dotconnect.health' => 'R-81 Connect health (InfoDot-signed pass)',
+        'dotconnect.summary' => 'R-81 Connect summary (InfoDot-signed pass with the summary scope; nothing is offered: 501)',
+        'dotconnect.records' => 'R-81 Connect records (InfoDot-signed pass for a person; nothing is offered: 501)',
+        'dotconnect.open' => 'R-81 Connect open-a-reference (InfoDot-signed pass for a person; nothing is offered: 501)',
         'register' => 'closed: redirects to login',
         'sanctum.csrf-cookie' => 'CSRF cookie',
         'teach.handle' => 'a tutor\'s public link (redirects to the public storefront)',
