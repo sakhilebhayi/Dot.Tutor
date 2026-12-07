@@ -19,6 +19,8 @@ use App\Providers\AppServiceProvider;
 use App\Providers\FortifyServiceProvider;
 use App\Providers\JetstreamServiceProvider;
 use App\Providers\TutorDesignServiceProvider;
+use Dot\Connect\DotConnectServiceProvider;
+use Dot\SsoClient\DotSsoServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -40,5 +42,6 @@ return [
     TutorSecurityServiceProvider::class,
     TutorPerfServiceProvider::class,
     TutorIntegrationServiceProvider::class,
-    Dot\SsoClient\DotSsoServiceProvider::class,
+    DotSsoServiceProvider::class,
+    DotConnectServiceProvider::class,
 ];
