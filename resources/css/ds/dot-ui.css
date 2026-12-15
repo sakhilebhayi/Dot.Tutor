@@ -15,21 +15,6 @@ body {
     --dsr-radius-panel: var(--td-radius);
 }
 
-/* The filter sits in a field beside Tutor's own selects and inputs, so it takes their height and corner. These are read
-   on the page, where data-td-step (the young and dense steps) is in scope. */
-.td-page {
-    --dsr-filter-h: var(--td-control-h);
-    --dsr-filter-radius: var(--td-radius);
-    --dsr-filter-bg: var(--td-surface);
-    --dsr-filter-ink: var(--td-ink);
-    --dsr-filter-placeholder: var(--td-ink-2);
-    --dsr-filter-border: var(--td-edge);
-    --dsr-filter-border-hover: var(--td-ink-2);
-    --dsr-filter-border-focus: var(--td-focus);
-    --dsr-focus-ring: var(--td-focus);
-    /* touch height follows the step: 44px learner, 36px dense (the package default is 44px) */
-    --dsr-filter-h-touch: max(var(--td-control-h), 2.75rem);
-}
 
 /*
  * The shared header (dot-ui 0.6, docs/HEADER.md) takes Dot.Tutor's own tokens, in light and night (they follow data-theme and the system):
