@@ -38,7 +38,7 @@ jobs:
       MAIL_MAILER: log
       APP_URL: http://127.0.0.1:8721
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -47,7 +47,7 @@ jobs:
           coverage: none
           extensions: sqlite3, pdo_sqlite, mbstring, intl, bcmath, curl, gd, fileinfo, openssl
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -82,7 +82,7 @@ jobs:
 
       - name: Keep the reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: a11y-reports
           path: storage/a11y
