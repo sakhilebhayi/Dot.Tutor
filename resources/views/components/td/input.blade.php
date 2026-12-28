@@ -10,4 +10,5 @@
     @if ($type !== 'password' && $type !== 'file') value="{{ old($key, $value) }}" @endif
     @if ($invalid) aria-invalid="true" @endif
     @if ($described !== '') aria-describedby="{{ $described }}" @endif
-    {{ $attributes->class(['td-input']) }}>
+    {{-- A search box is the Dot search pill (dot-ui .dsr-filter; owner, 2026-12-15: every search box looks like the header's). --}}
+    {{ $attributes->class([$type === 'search' ? 'dsr-filter' : 'td-input']) }}>
