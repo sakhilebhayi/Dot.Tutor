@@ -111,4 +111,19 @@ class CommunityScreensTest extends TestCase
         $titles = app(Recommendations::class)->coursesFor($room, $this->adult('Viewer'))->map(fn ($row) => $row['course']->title)->all();
         $this->assertSame(['Grade 10 algebra'], $titles);
     }
+
+    public function test_equally_good_courses_come_oldest_first_and_a_better_match_stays_on_top(): void
+    {
+        $room = $this->subjectRoom(Room::ADULT);
+        $owner = $this->approvedTutor('Course Author');
+        $base = ['owner_id' => $owner->id, 'subject_id' => $room->subject_id, 'original_locale' => 'en', 'pricing' => 'free', 'price_minor' => 0, 'currency' => 'ZAR', 'description' => 'x', 'status' => 'published', 'published_at' => now()];
+        foreach (['One', 'Two', 'Three', 'Four', 'Five'] as $title) {
+            Course::create($base + ['slug' => strtolower($title), 'title' => $title]);
+        }
+        Course::create($base + ['slug' => 'best', 'title' => 'Best', 'level_id' => $room->academic_level_id, 'curriculum_id' => $room->curriculum_id]);
+
+        $titles = app(Recommendations::class)->coursesFor($room, $this->adult('Viewer'))->map(fn ($row) => $row['course']->title)->all();
+
+        $this->assertSame(['Best', 'One', 'Two', 'Three', 'Four', 'Five'], $titles);
+    }
 }

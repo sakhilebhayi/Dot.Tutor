@@ -91,7 +91,7 @@ class Recommendations
                     ],
                 ];
             })
-            ->sortBy([['score', 'desc'], [fn ($row) => $row['course']->id, 'asc']])->take($limit)->values();
+            ->sortBy([['score', 'desc'], fn (array $a, array $b): int => $a['course']->id <=> $b['course']->id])->take($limit)->values();
     }
 
     /** @return Collection<int, LibraryResource> */
