@@ -16,12 +16,13 @@ class AnthropicClientFactory
 
     public function make(string $apiKey): Client
     {
-        $options = [
-            'timeout' => (float) config('ai.anthropic.timeout_seconds', 60),
-            'maxRetries' => (int) config('ai.anthropic.max_retries', 1),
-        ];
+        $options = ['maxRetries' => (int) config('ai.anthropic.max_retries', 1)];
+        // The SDK (1.20 and later) enforces the timeout on the HTTP client it finds itself, and refuses one together with
+        // a transporter of our own.
         if ($this->transporter !== null) {
             $options['transporter'] = $this->transporter;
+        } else {
+            $options['timeout'] = (float) config('ai.anthropic.timeout_seconds', 60);
         }
 
         return new Client(

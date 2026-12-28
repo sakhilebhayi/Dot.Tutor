@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Ai;
 
+use Anthropic\Core\BaseClient;
 use App\Domain\Ai\Contracts\AiTutor;
 use App\Domain\Ai\Drivers\AnthropicAiTutor;
 use App\Domain\Ai\Drivers\AnthropicClientFactory;
@@ -79,6 +80,16 @@ class AiDriverTest extends TestCase
         config(['ai.anthropic.api_key' => 'sk-test-not-real']);
         $this->assertInstanceOf(AnthropicAiTutor::class, app(AiTutor::class));
         $this->assertSame('claude-opus-5-5', app(AiTutor::class)->modelFor('standard'));
+    }
+
+    public function test_the_live_client_carries_the_configured_time_limit(): void
+    {
+        config(['ai.anthropic.timeout_seconds' => 45]);
+
+        $client = (new AnthropicClientFactory)->make('sk-test-not-real');
+        $options = (new \ReflectionProperty(BaseClient::class, 'options'))->getValue($client);
+
+        $this->assertSame(45.0, $options->timeout);
     }
 
     public function test_the_anthropic_driver_sends_one_messages_request_with_the_documented_shape(): void
