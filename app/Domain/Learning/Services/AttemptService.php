@@ -81,7 +81,7 @@ class AttemptService
     {
         $questions = Question::query()->whereIn('id', $attempt->question_order)->get()->keyBy('id');
 
-        return collect($attempt->question_order)->map(fn ($id) => $questions[$id]?->forLearner())->filter()->values()->all();
+        return collect($attempt->question_order)->map(fn ($id) => $questions->get($id)?->forLearner())->filter()->values()->all();
     }
 
     /** @param  array<int|string, mixed>  $responses  question id => response */
