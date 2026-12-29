@@ -146,7 +146,7 @@ class CommunityNotificationsTest extends TestCase
         $third = $this->ask($asker, $room);
         $this->actingAs($tutor)->postJson(route('community.api.posts.resolve', $third), ['resolved' => true])->assertOk();
         $this->assertCount(2, $this->inbox($asker, 'community_question_resolved'));
-        $this->assertStringContainsString('Thandi M., a tutor in the room, marked resolved', $this->inbox($asker, 'community_question_resolved')->last()->data['message']);
+        $this->assertStringContainsString('Thandi M., a tutor in the room, marked resolved', $this->inbox($asker, 'community_question_resolved')->firstWhere('id', '!=', $resolved->id)->data['message']);
         $this->assertSame(1, NotificationDelivery::query()->where('user_id', $asker->id)->where('event_key', 'like', 'post:'.$third.':resolved:%')->where('channel', 'in_app')->count());
         $this->assertCount(0, $this->inbox($tutor));
     }
