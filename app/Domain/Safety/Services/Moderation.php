@@ -9,6 +9,7 @@ use App\Domain\Safety\Models\ModerationAction;
 use App\Domain\Safety\Models\Report;
 use App\Domain\Safety\Notifications\AccountWarned;
 use App\Models\User;
+use App\Support\Fresh;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -33,7 +34,7 @@ class Moderation
         $target ??= $report?->reportable;
         $targetUser ??= $report?->reportedUser;
 
-        return DB::transaction(function () use ($operator, $action, $report, $target, $targetUser, $reason, $meta) {
+        $act = function () use ($operator, $action, $report, $target, $targetUser, $reason, $meta) {
             switch ($action) {
                 case 'hide':
                 case 'restore':
@@ -107,6 +108,8 @@ class Moderation
             ]);
 
             return $row;
-        });
+        };
+
+        return $report === null ? DB::transaction($act) : Fresh::of($report, $act);
     }
 }

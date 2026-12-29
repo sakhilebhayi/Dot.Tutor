@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -11,8 +10,8 @@ return new class extends Migration
     /**
      * Double-entry ledger (adapted from Dot.Ehail R-46, proven on the same host). A journal is one business
      * event; its entries are the debit and credit lines. Append-only: the model refuses updates and deletes,
-     * and database triggers refuse UPDATE and DELETE on SQLite and PostgreSQL (MySQL: attempted, logged if the
-     * host refuses trigger privileges). Every entry is exactly one positive debit or credit. On PostgreSQL a
+     * and database triggers refuse UPDATE and DELETE on SQLite, PostgreSQL and MariaDB (a host that
+     * refuses trigger privileges stops the migration). Every entry is exactly one positive debit or credit. On PostgreSQL a
      * deferred constraint trigger refuses to COMMIT a journal whose sides differ. Receipts are immutable too.
      */
     public function up(): void
@@ -102,14 +101,12 @@ return new class extends Migration
         }
 
         if ($driver === 'mysql' || $driver === 'mariadb') {
-            try {
-                foreach ($immutable as $table) {
-                    DB::unprepared("CREATE TRIGGER {$table}_no_update BEFORE UPDATE ON {$table} FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'money records are immutable'");
-                    DB::unprepared("CREATE TRIGGER {$table}_no_delete BEFORE DELETE ON {$table} FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'money records are immutable'");
-                }
-            } catch (Throwable $e) {
-                Log::warning('money.ledger_triggers_not_installed', ['driver' => $driver, 'error' => class_basename($e)]);
+            foreach ($immutable as $table) {
+                DB::unprepared("CREATE TRIGGER {$table}_no_update BEFORE UPDATE ON {$table} FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'money records are immutable'");
+                DB::unprepared("CREATE TRIGGER {$table}_no_delete BEFORE DELETE ON {$table} FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'money records are immutable'");
             }
+
+            DB::unprepared('ALTER TABLE money_ledger_entries ADD CONSTRAINT money_ledger_entries_one_sided CHECK ((debit_minor > 0 AND credit_minor = 0) OR (credit_minor > 0 AND debit_minor = 0))');
         }
     }
 

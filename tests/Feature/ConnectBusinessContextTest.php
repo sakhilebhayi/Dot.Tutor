@@ -205,7 +205,7 @@ class ConnectBusinessContextTest extends TestCase
     {
         $state = [];
 
-        foreach (Schema::getTables() as $table) {
+        foreach (Schema::getTables(Schema::getCurrentSchemaListing()) as $table) {
             $name = (string) $table['name'];
 
             if (in_array($name, self::COMPANY_TABLES, true)) {

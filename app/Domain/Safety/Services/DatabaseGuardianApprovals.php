@@ -10,7 +10,9 @@ use App\Domain\Safety\Models\GuardianLink;
 use App\Domain\Safety\Notifications\GuardianApprovalDecided;
 use App\Domain\Safety\Notifications\GuardianApprovalRequested;
 use App\Models\User;
+use App\Support\Fresh;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -47,23 +49,17 @@ class DatabaseGuardianApprovals implements GuardianApprovals
     {
         $this->assertKind($kind);
 
-        $open = $this->latest($learner, $kind, $subject);
+        // One question to the guardians, also when the learner presses twice: the learner's own row is held while it is looked up.
+        [$approval, $asked] = DB::transaction(function () use ($learner, $kind, $subject, $details) {
+            User::query()->whereKey($learner->id)->lockForUpdate()->first();
+            $open = $this->latest($learner, $kind, $subject);
 
-        if ($open && $open->effectiveStatus() === GuardianApproval::PENDING) {
-            return $open;
+            return $open?->effectiveStatus() === GuardianApproval::PENDING ? [$open, false] : [$this->ask($learner, $kind, $subject, $details), true];
+        });
+
+        if (! $asked) {
+            return $approval;
         }
-
-        $approval = GuardianApproval::create([
-            'learner_id' => $learner->id,
-            'kind' => $kind,
-            'subject_type' => $subject->getMorphClass(),
-            'subject_id' => $subject->getKey(),
-            'status' => GuardianApproval::PENDING,
-            'summary' => isset($details['summary']) ? mb_substr((string) $details['summary'], 0, 255) : null,
-            'amount_minor' => $details['amount_minor'] ?? null,
-            'currency' => $details['currency'] ?? null,
-            'expires_at' => now()->addHours((int) config('safety.approvals.expiry_hours')),
-        ]);
 
         $guardians = $this->guardians->guardiansOf($learner);
 
@@ -76,6 +72,22 @@ class DatabaseGuardianApprovals implements GuardianApprovals
         ]);
 
         return $approval;
+    }
+
+    /** @param  array<string, mixed>  $details */
+    private function ask(User $learner, string $kind, Model $subject, array $details): GuardianApproval
+    {
+        return GuardianApproval::create([
+            'learner_id' => $learner->id,
+            'kind' => $kind,
+            'subject_type' => $subject->getMorphClass(),
+            'subject_id' => $subject->getKey(),
+            'status' => GuardianApproval::PENDING,
+            'summary' => isset($details['summary']) ? mb_substr((string) $details['summary'], 0, 255) : null,
+            'amount_minor' => $details['amount_minor'] ?? null,
+            'currency' => $details['currency'] ?? null,
+            'expires_at' => now()->addHours((int) config('safety.approvals.expiry_hours')),
+        ]);
     }
 
     public function status(User $learner, string $kind, Model $subject): string
@@ -98,16 +110,18 @@ class DatabaseGuardianApprovals implements GuardianApprovals
             abort(403, 'Only a linked guardian of this learner can decide.');
         }
 
-        if ($approval->effectiveStatus() !== GuardianApproval::PENDING) {
-            throw ValidationException::withMessages(['approval' => 'This request is no longer waiting for a decision.']);
-        }
+        Fresh::of($approval, function () use ($approval, $guardian, $approve, $note) {
+            if ($approval->effectiveStatus() !== GuardianApproval::PENDING) {
+                throw ValidationException::withMessages(['approval' => 'This request is no longer waiting for a decision.']);
+            }
 
-        $approval->forceFill([
-            'status' => $approve ? GuardianApproval::APPROVED : GuardianApproval::DECLINED,
-            'decided_at' => now(),
-            'decided_by_id' => $guardian->id,
-            'note' => $note !== null ? mb_substr($note, 0, 500) : null,
-        ])->save();
+            $approval->forceFill([
+                'status' => $approve ? GuardianApproval::APPROVED : GuardianApproval::DECLINED,
+                'decided_at' => now(),
+                'decided_by_id' => $guardian->id,
+                'note' => $note !== null ? mb_substr($note, 0, 500) : null,
+            ])->save();
+        });
 
         $approval->learner->notify(new GuardianApprovalDecided($approval));
 

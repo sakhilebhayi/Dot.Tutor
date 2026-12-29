@@ -12,9 +12,9 @@ use App\Domain\Safety\Notifications\GuardianAdded;
 use App\Domain\Safety\Notifications\GuardianInvited;
 use App\Domain\Safety\Support\ConsentText;
 use App\Models\User;
+use App\Support\Fresh;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
@@ -87,11 +87,16 @@ class Guardians
         return $invitation;
     }
 
-    public function accept(GuardianInvitation $invitation, string $token, User $guardian, CarbonImmutable $learnerBirthDate, bool $recordingConsent = false): GuardianLink
+    private function mustBeUsable(GuardianInvitation $invitation, string $token): void
     {
         if (! $invitation->isUsable() || ! hash_equals($invitation->token_hash, hash('sha256', $token))) {
             throw ValidationException::withMessages(['invitation' => 'This invitation link is no longer valid. Ask for a new one.']);
         }
+    }
+
+    public function accept(GuardianInvitation $invitation, string $token, User $guardian, CarbonImmutable $learnerBirthDate, bool $recordingConsent = false): GuardianLink
+    {
+        $this->mustBeUsable($invitation, $token);
 
         if (config('safety.guardians.require_matching_email')
             && Str::lower((string) $guardian->email) !== Str::lower($invitation->email)) {
@@ -121,11 +126,16 @@ class Guardians
         }
 
         $learner = $invitation->learner;
-        $this->guardDeclaredBirthDate($learner, $learnerBirthDate);
-        $existingGuardianIds = GuardianLink::query()->active()->where('learner_id', $learner->id)
-            ->where('guardian_id', '!=', $guardian->id)->pluck('guardian_id')->all();
 
-        $link = DB::transaction(function () use ($invitation, $guardian, $learner, $learnerBirthDate, $recordingConsent) {
+        // Two adults may answer for one learner at the same moment, and one link may be opened twice: the learner, then the
+        // invitation, and only then what is saved about both.
+        [$link, $existingGuardianIds] = Fresh::of($learner, fn () => Fresh::of($invitation, function () use ($invitation, $token, $guardian, $learner, $learnerBirthDate, $recordingConsent) {
+            $this->mustBeUsable($invitation, $token);
+
+            $this->guardDeclaredBirthDate($learner, $learnerBirthDate);
+            $existingGuardianIds = GuardianLink::query()->active()->where('learner_id', $learner->id)
+                ->where('guardian_id', '!=', $guardian->id)->pluck('guardian_id')->all();
+
             AgeRecord::create([
                 'user_id' => $learner->id,
                 'birth_date' => $learnerBirthDate->toDateString(),
@@ -151,8 +161,8 @@ class Guardians
 
             $invitation->forceFill(['accepted_at' => now(), 'accepted_by_id' => $guardian->id])->save();
 
-            return $link;
-        });
+            return [$link, $existingGuardianIds];
+        }));
 
         app(Messenger::class)->syncGuardians($learner);
 
@@ -194,7 +204,7 @@ class Guardians
             return;
         }
 
-        DB::transaction(function () use ($link, $by, $reason) {
+        Fresh::of($link, function () use ($link, $by, $reason) {
             $link->forceFill([
                 'status' => GuardianLink::REVOKED,
                 'revoked_at' => now(),

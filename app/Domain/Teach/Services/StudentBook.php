@@ -14,6 +14,7 @@ use App\Domain\Teach\Models\StudentNote;
 use App\Models\TutorProfile;
 use App\Models\TutorSession;
 use App\Models\User;
+use App\Support\Like;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -60,7 +61,7 @@ class StudentBook
         }
 
         $users = User::query()->whereIn('id', $ids)
-            ->when($search, fn ($q, $s) => $q->where('name', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $s).'%'))
+            ->when($search, fn ($q, $s) => $q->whereRaw("lower(name) like ? escape '!'", [Like::contains($s)]))
             ->orderBy('name')->get(['id', 'name']);
 
         return $this->rows($profile, $users);
@@ -79,7 +80,7 @@ class StudentBook
             ->whereNotNull('student_id')->groupBy('student_id')->havingRaw('count(*) >= 2')->pluck('student_id')
             ->map(fn ($id) => (int) $id)->intersect($ids)->values()->all();
         $base = User::query()->whereIn('id', $ids)
-            ->when($search, fn ($q, $s) => $q->where('name', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $s).'%'));
+            ->when($search, fn ($q, $s) => $q->whereRaw("lower(name) like ? escape '!'", [Like::contains($s)]));
 
         $total = (clone $base)->count();
         $repeat = $repeatIds === [] ? 0 : (clone $base)->whereIn('id', $repeatIds)->count();

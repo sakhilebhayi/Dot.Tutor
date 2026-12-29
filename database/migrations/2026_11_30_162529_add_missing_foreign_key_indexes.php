@@ -26,7 +26,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        foreach (Schema::getTables() as $table) {
+        foreach (Schema::getTables(Schema::getCurrentSchemaListing()) as $table) {
             $name = $table['name'];
             foreach (Schema::getIndexes($name) as $index) {
                 if (str_starts_with($index['name'], 'fkx_')) {
@@ -40,7 +40,7 @@ return new class extends Migration
     private function missing(): array
     {
         $missing = [];
-        foreach (Schema::getTables() as $table) {
+        foreach (Schema::getTables(Schema::getCurrentSchemaListing()) as $table) {
             $name = $table['name'];
             if (str_starts_with($name, 'sqlite_')) {
                 continue;

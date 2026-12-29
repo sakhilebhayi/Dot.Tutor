@@ -16,8 +16,8 @@ use App\Domain\Learning\Models\LibraryResource;
 use App\Domain\Learning\Models\ResourceReport;
 use App\Domain\Learning\Models\ResourceReview;
 use App\Models\User;
+use App\Support\Fresh;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
@@ -152,7 +152,7 @@ class LibraryService
             throw ValidationException::withMessages(['outcome' => 'Only a resource declared as "official source" can have its source confirmed.']);
         }
 
-        return DB::transaction(function () use ($reviewer, $resource, $outcome, $notes) {
+        return Fresh::of($resource, function () use ($reviewer, $resource, $outcome, $notes) {
             $review = ResourceReview::create([
                 'resource_id' => $resource->id,
                 'reviewer_id' => $reviewer->id,
@@ -197,12 +197,12 @@ class LibraryService
         ]);
         $report->forceFill(['forwarded_reference' => $this->reports->forward($reporter, $resource, $data['kind'], $data['details'])])->save();
 
-        if ($data['kind'] === 'copyright' && $resource->status === ResourceStatus::Published) {
-            $resource->forceFill([
+        if ($data['kind'] === 'copyright') {
+            Fresh::of($resource, fn () => $resource->status === ResourceStatus::Published && $resource->forceFill([
                 'status' => ResourceStatus::TakenDown,
                 'takedown_reason' => 'Hidden after a copyright notice, pending review.',
                 'taken_down_at' => now(),
-            ])->save();
+            ])->save());
         }
         $this->audit->record($reporter, 'learning.resource.reported', $resource, ['kind' => $data['kind'], 'report_id' => $report->id]);
 
@@ -212,10 +212,12 @@ class LibraryService
     /** The owner answers a copyright notice; the operator decides again. */
     public function counterNotice(User $owner, ResourceReport $report, string $statement): ResourceReport
     {
-        if (! $report->resource->isOwnedBy($owner) || $report->kind !== 'copyright' || ! in_array($report->status, ['open', 'upheld'], true)) {
-            throw ValidationException::withMessages(['counter_notice' => 'A counter-notice can only answer an open or upheld copyright notice on your own resource.']);
-        }
-        $report->forceFill(['status' => 'countered', 'counter_notice' => $statement])->save();
+        Fresh::of($report, function () use ($owner, $report, $statement) {
+            if (! $report->resource->isOwnedBy($owner) || $report->kind !== 'copyright' || ! in_array($report->status, ['open', 'upheld'], true)) {
+                throw ValidationException::withMessages(['counter_notice' => 'A counter-notice can only answer an open or upheld copyright notice on your own resource.']);
+            }
+            $report->forceFill(['status' => 'countered', 'counter_notice' => $statement])->save();
+        });
         $this->audit->record($owner, 'learning.resource.counter_notice', $report->resource, ['report_id' => $report->id]);
 
         return $report;
@@ -225,7 +227,8 @@ class LibraryService
     public function decide(User $operator, ResourceReport $report, string $decision, ?string $notes): ResourceReport
     {
         $resource = $report->resource;
-        DB::transaction(function () use ($operator, $report, $decision, $notes, $resource) {
+        // The resource first, then its report: two notices about one resource are decided one after the other.
+        Fresh::of($resource, fn () => Fresh::of($report, function () use ($operator, $report, $decision, $notes, $resource) {
             $report->forceFill([
                 'status' => $decision === 'uphold' ? 'upheld' : 'dismissed',
                 'decided_by' => $operator->id,
@@ -242,7 +245,7 @@ class LibraryService
                     $resource->forceFill(['status' => ResourceStatus::Published, 'takedown_reason' => null, 'taken_down_at' => null])->save();
                 }
             }
-        });
+        }));
         $this->audit->record($operator, 'learning.resource.report_decided', $resource, ['report_id' => $report->id, 'decision' => $decision]);
 
         return $report->fresh();

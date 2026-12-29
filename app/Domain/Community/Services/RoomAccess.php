@@ -11,7 +11,7 @@ use App\Domain\Safety\Services\AccountStanding;
 use App\Domain\Safety\Support\Decision;
 use App\Models\TutorProfile;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
+use App\Support\Fresh;
 
 /**
  * Who may see, enter and take part in a room. Every answer is server side and goes through safety's
@@ -139,7 +139,7 @@ class RoomAccess
             return null;
         }
 
-        return DB::transaction(function () use ($member, $room) {
+        return Fresh::of($room, function () use ($member, $room) {
             $fresh = RoomMember::query()->lockForUpdate()->find($member->id);
             if ($fresh === null || $fresh->status !== RoomMember::AWAITING_PAYMENT) {
                 return $fresh;

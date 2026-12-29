@@ -421,7 +421,8 @@ class TutorPreflight extends Command
                 $shared === [] ? 'not on the SQLite file' : implode(' and ', $shared).'=database puts them on the SQLite file, so every request competes for its one write lock. Use file for both on this host.',
             );
         } elseif ($driver === 'mysql' || $driver === 'mariadb') {
-            $this->add($production ? self::WARN : self::INFO, 'Database', 'Driver', "{$driver}: the suites run on SQLite and PostgreSQL only.");
+            $version = (string) (DB::selectOne('select version() as version')->version ?? '');
+            $this->add(str_contains($version, 'MariaDB') ? self::PASS : ($production ? self::WARN : self::INFO), 'Database', 'Driver', str_contains($version, 'MariaDB') ? $version : "{$driver} {$version}: the suites run on SQLite, PostgreSQL and MariaDB only.");
         } else {
             $this->add(self::PASS, 'Database', 'Driver', $driver);
         }

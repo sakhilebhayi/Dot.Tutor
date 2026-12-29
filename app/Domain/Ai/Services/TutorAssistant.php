@@ -17,7 +17,7 @@ use App\Domain\Learning\Models\Course;
 use App\Domain\Learning\Models\QuestionBank;
 use App\Domain\Learning\Services\Marker;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
+use App\Support\Fresh;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -159,13 +159,13 @@ class TutorAssistant
     public function acceptDraft(User $tutor, AiQuestionDraft $draft, array $edits = []): AiQuestionDraft
     {
         abort_unless($draft->owner_id === $tutor->id && $draft->bank?->owner_id === $tutor->id, 404);
-        if ($draft->status !== 'draft') {
-            throw ValidationException::withMessages(['draft' => 'This draft was already '.$draft->status.'.']);
-        }
         $type = QuestionType::from($draft->type);
         $key = $this->marker->normaliseKey($type, $edits['options'] ?? $draft->options, $edits['answer'] ?? $draft->answer);
 
-        return DB::transaction(function () use ($draft, $edits, $key) {
+        return Fresh::of($draft, function () use ($draft, $edits, $key) {
+            if ($draft->status !== 'draft') {
+                throw ValidationException::withMessages(['draft' => 'This draft was already '.$draft->status.'.']);
+            }
             $question = $draft->bank->questions()->create([
                 'type' => $draft->type,
                 'prompt' => $edits['prompt'] ?? $draft->prompt,
@@ -185,11 +185,14 @@ class TutorAssistant
     public function discardDraft(User $tutor, AiQuestionDraft $draft): AiQuestionDraft
     {
         abort_unless($draft->owner_id === $tutor->id, 404);
-        if ($draft->status === 'draft') {
-            $draft->forceFill(['status' => 'discarded', 'decided_at' => now()])->save();
-        }
 
-        return $draft;
+        return Fresh::of($draft, function () use ($draft) {
+            if ($draft->status === 'draft') {
+                $draft->forceFill(['status' => 'discarded', 'decided_at' => now()])->save();
+            }
+
+            return $draft;
+        });
     }
 
     private function courseDescription(User $tutor, LearnerContext $context, int $courseId, string $text): AiInteraction

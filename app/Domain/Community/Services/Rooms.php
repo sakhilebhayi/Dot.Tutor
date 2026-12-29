@@ -12,6 +12,7 @@ use App\Domain\Community\Support\CommunityRefusal;
 use App\Domain\Safety\Audit;
 use App\Domain\Safety\Support\SafeguardingDenied;
 use App\Models\User;
+use App\Support\Fresh;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Collection;
@@ -151,11 +152,13 @@ class Rooms
             throw CommunityRefusal::because('owner_cannot_leave', 'You run this room. Archive it instead of leaving.', 409);
         }
 
-        if ($member->holds_seat) {
-            $this->access->releaseSeat($room);
-        }
+        Fresh::of($room, fn () => Fresh::of($member, function () use ($room, $member) {
+            if ($member->holds_seat) {
+                $this->access->releaseSeat($room);
+            }
 
-        $member->forceFill(['status' => RoomMember::LEFT, 'holds_seat' => false])->save();
+            $member->forceFill(['status' => RoomMember::LEFT, 'holds_seat' => false])->save();
+        }));
         Audit::record($user, 'community.room.left', $room);
     }
 

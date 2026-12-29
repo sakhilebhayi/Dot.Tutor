@@ -26,9 +26,11 @@ use App\Models\Subject;
 use App\Models\TutorProfile;
 use App\Models\TutorSession;
 use App\Models\User;
+use App\Support\Like;
 use App\View\ShellNavigation;
 use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The header search (R-52). Dot.Tutor has four rooms with four kinds of person in them, so a search is ALWAYS made in one scope and
@@ -351,14 +353,15 @@ final class TutorSearch
 
     /**
      * `lower(cast(column as text)) like ? escape '!'` (the cast lets PostgreSQL search a uuid column; SQLite ignores it) with the text escaped (! % _), so the text is only ever a bound parameter and a typed % or _ matches itself.
-     * Portable: the same SQL runs on SQLite and PostgreSQL. $column is always a literal from this file, never request input.
+     * The same SQL runs on SQLite and PostgreSQL, and without the cast on MariaDB. $column is always a literal from this file, never request input.
      *
      * @param  Builder|QueryBuilder  $query
      */
     private static function like($query, string $column, string $text): mixed
     {
-        $pattern = '%'.strtr(mb_strtolower($text), ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+        // MariaDB cannot cast to "text", and compares a uuid column as text without being asked.
+        $value = in_array(DB::getDriverName(), ['mysql', 'mariadb'], true) ? $column : 'cast('.$column.' as text)';
 
-        return $query->whereRaw('lower(cast('.$column.' as text)) like ? escape \'!\'', [$pattern]);
+        return $query->whereRaw('lower('.$value.') like ? escape \'!\'', [Like::contains($text)]);
     }
 }

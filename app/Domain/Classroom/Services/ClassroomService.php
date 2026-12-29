@@ -17,6 +17,7 @@ use App\Domain\Safety\Contracts\AuditLog;
 use App\Enums\SessionStatus;
 use App\Models\TutorSession;
 use App\Models\User;
+use App\Support\Fresh;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -137,17 +138,22 @@ class ClassroomService
     /** The tutor ends the lesson for everyone. Within the room's open time the tutor may come back in (reopens it). */
     public function end(Classroom $classroom, ?User $by, string $reason = 'tutor_ended'): void
     {
-        if ($classroom->isEnded()) {
-            return;
-        }
-        DB::transaction(function () use ($classroom, $reason) {
+        $ended = Fresh::of($classroom, function () use ($classroom, $reason): bool {
+            if ($classroom->isEnded()) {
+                return false;
+            }
             $classroom->forceFill(['status' => 'ended', 'ended_at' => now(), 'ended_reason' => $reason])->save();
             ClassroomAttendee::query()->where('classroom_id', $classroom->id)->where('state', 'joined')
                 ->update(['state' => 'left', 'mic_on' => false, 'cam_on' => false, 'sharing' => false, 'updated_at' => now()]);
             AttendanceSpan::query()->where('classroom_id', $classroom->id)->whereNull('left_at')
                 ->update(['left_at' => now(), 'left_reason' => 'ended', 'updated_at' => now()]);
             ClassroomSignal::query()->where('classroom_id', $classroom->id)->delete();
+
+            return true;
         });
+        if (! $ended) {
+            return;
+        }
         $this->audit->record($by, 'classroom.ended', $classroom, ['tutor_session_id' => $classroom->tutor_session_id, 'reason' => $reason]);
         ClassroomEnded::dispatch($classroom, ['reason' => $reason]);
     }

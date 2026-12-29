@@ -45,6 +45,8 @@ class AttemptService
     public function start(User $user, Assessment $assessment): Attempt
     {
         return DB::transaction(function () use ($user, $assessment) {
+            // Two tabs start one attempt, not two: the learner's own row is held while their attempts are counted.
+            User::query()->whereKey($user->id)->lockForUpdate()->first();
             $open = Attempt::query()->where('assessment_id', $assessment->id)->where('user_id', $user->id)
                 ->where('status', 'in_progress')->lockForUpdate()->first();
             if ($open !== null) {

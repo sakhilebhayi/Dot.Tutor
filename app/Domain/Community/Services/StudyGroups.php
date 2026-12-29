@@ -21,6 +21,7 @@ use App\Domain\Safety\Audit;
 use App\Domain\Safety\Services\ContactRedactor;
 use App\Domain\Safety\Support\SafeguardingDenied;
 use App\Models\User;
+use App\Support\Fresh;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -110,19 +111,22 @@ class StudyGroups
     {
         $this->mustOrganise($owner, $group);
         abort_unless($member->group_id === $group->id, 404);
-        if ($member->status !== GroupMember::PENDING) {
-            throw CommunityRefusal::because('not_pending', 'There is no request to decide.', 409);
-        }
 
-        if (! $accept) {
-            $member->forceFill(['status' => GroupMember::REMOVED])->save();
+        return Fresh::of($group, fn () => Fresh::of($member, function () use ($group, $member, $accept) {
+            if ($member->status !== GroupMember::PENDING) {
+                throw CommunityRefusal::because('not_pending', 'There is no request to decide.', 409);
+            }
 
-            return $member;
-        }
+            if (! $accept) {
+                $member->forceFill(['status' => GroupMember::REMOVED])->save();
 
-        $this->mustParticipate($member->user, $group->room);
+                return $member;
+            }
 
-        return $this->admit($group, $member->user);
+            $this->mustParticipate($member->user, $group->room);
+
+            return $this->admit($group, $member->user);
+        }));
     }
 
     public function leave(User $user, StudyGroup $group): void
@@ -134,22 +138,25 @@ class StudyGroups
         if ($member->role === 'owner') {
             throw CommunityRefusal::because('owner_cannot_leave', 'You organise this group. Close it instead of leaving.', 409);
         }
-        DB::transaction(function () use ($member, $group) {
+        Fresh::of($group, fn () => Fresh::of($member, function () use ($member, $group) {
+            if ($member->status !== GroupMember::ACTIVE) {
+                return; // already gone: the place was given back once
+            }
             $member->forceFill(['status' => GroupMember::LEFT])->save();
             StudyGroup::query()->whereKey($group->id)->where('members_count', '>', 0)->decrement('members_count');
-        });
+        }));
     }
 
     public function removeMember(User $owner, StudyGroup $group, GroupMember $member): void
     {
         $this->mustOrganise($owner, $group);
         abort_unless($member->group_id === $group->id && $member->role !== 'owner', 404);
-        DB::transaction(function () use ($member, $group) {
+        Fresh::of($group, fn () => Fresh::of($member, function () use ($member, $group) {
             if ($member->status === GroupMember::ACTIVE) {
                 StudyGroup::query()->whereKey($group->id)->where('members_count', '>', 0)->decrement('members_count');
             }
             $member->forceFill(['status' => GroupMember::REMOVED])->save();
-        });
+        }));
         Audit::record($owner, 'community.group.member_removed', $group, ['user_id' => $member->user_id]);
     }
 
@@ -308,7 +315,13 @@ class StudyGroups
 
     private function admit(StudyGroup $group, User $user): GroupMember
     {
-        return DB::transaction(function () use ($group, $user) {
+        return Fresh::of($group, function () use ($group, $user) {
+            // Pressed twice, or accepted while joining: one person takes one place.
+            $member = GroupMember::query()->where('group_id', $group->id)->where('user_id', $user->id)->first();
+            if ($member?->status === GroupMember::ACTIVE) {
+                return $member;
+            }
+
             $taken = StudyGroup::query()->whereKey($group->id)->whereColumn('members_count', '<', 'size_cap')->increment('members_count');
             if ($taken !== 1) {
                 throw CommunityRefusal::because('group_full', 'This group is full.', 409);

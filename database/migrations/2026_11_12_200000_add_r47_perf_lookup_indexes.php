@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -94,6 +95,10 @@ return new class extends Migration
             }
             foreach ($indexes as $columns) {
                 if (Schema::hasIndex($table, $this->name($table, $columns))) {
+                    // MariaDB keeps one index for each reference; a wider one took its place, so it gets a plain one back first.
+                    if (count($columns) > 1 && ! Schema::hasIndex($table, $this->name($table, [$columns[0], 'only'])) && in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+                        Schema::table($table, fn (Blueprint $t) => $t->index($columns[0], $this->name($table, [$columns[0], 'only'])));
+                    }
                     Schema::table($table, fn (Blueprint $t) => $t->dropIndex($this->name($table, $columns)));
                 }
             }

@@ -6,6 +6,7 @@ use App\Domain\Money\Models\Order;
 use App\Domain\Money\Models\Payment;
 use App\Domain\Money\Models\Receipt;
 use App\Domain\Money\Money;
+use App\Support\LockedRow;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -105,9 +106,7 @@ class Receipts
     private function nextNumber(): string
     {
         $name = 'receipt';
-        DB::table('money_sequences')->insertOrIgnore(['name' => $name, 'last_value' => 0, 'created_at' => now(), 'updated_at' => now()]);
-        $current = (int) DB::table('money_sequences')->where('name', $name)->lockForUpdate()->value('last_value');
-        $next = $current + 1;
+        $next = (int) LockedRow::of('money_sequences', ['name' => $name], ['last_value' => 0, 'created_at' => now(), 'updated_at' => now()])->last_value + 1;
         DB::table('money_sequences')->where('name', $name)->update(['last_value' => $next, 'updated_at' => now()]);
 
         return config('money.receipts.prefix', 'TUT').'-'.str_pad((string) $next, 8, '0', STR_PAD_LEFT);

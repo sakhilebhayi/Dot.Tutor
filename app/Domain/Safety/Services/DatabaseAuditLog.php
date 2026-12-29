@@ -26,11 +26,14 @@ class DatabaseAuditLog implements AuditLog
 
         DB::transaction(function () use ($actor, $action, $subjectType, $subjectId, $context) {
             // Serialise writers so two rows never chain onto the same predecessor. PostgreSQL's FOR UPDATE does
-            // not block the insert of a new last row, so it takes a transaction-scoped advisory lock; MySQL's
-            // next-key lock and SQLite's single writer already serialise.
-            if (DB::getDriverName() === 'pgsql') {
-                DB::select('select pg_advisory_xact_lock(470400)');
-            }
+            // not block the insert of a new last row, so it takes a transaction-scoped advisory lock. MariaDB would answer
+            // the row that was last before the wait, so everyone holds the first row and only then reads the last one.
+            // SQLite has a single writer.
+            match (DB::getDriverName()) {
+                'pgsql' => DB::select('select pg_advisory_xact_lock(470400)'),
+                'mysql', 'mariadb' => AuditEntry::query()->orderBy('id')->lockForUpdate()->value('id'),
+                default => null,
+            };
 
             $previous = AuditEntry::query()->orderByDesc('id')->lockForUpdate()->value('hash');
             $createdAt = Carbon::now()->startOfSecond();

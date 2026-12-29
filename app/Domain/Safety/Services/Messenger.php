@@ -53,7 +53,14 @@ class Messenger
         if ($conversation === null) {
             $this->throttleNewConversations($actor);
 
-            $conversation = DB::transaction(function () use ($actor, $contextType, $contextId, $memberIds, $subject) {
+            [$conversation, $isNew] = DB::transaction(function () use ($actor, $contextType, $contextId, $memberIds, $subject) {
+                // Both may write to each other for the first time at the same moment, or one may press twice. Everyone who opens a
+                // conversation between these people holds the same person's row, and then looks again.
+                User::query()->whereKey(min($memberIds))->lockForUpdate()->first();
+                if (($found = $this->existing($contextType, $contextId, $memberIds)) !== null) {
+                    return [$found, false];
+                }
+
                 $conversation = Conversation::create([
                     'context_type' => $contextType,
                     'context_id' => $contextId,
@@ -65,14 +72,16 @@ class Messenger
                     $conversation->participants()->create(['user_id' => $id, 'role' => ConversationParticipant::MEMBER]);
                 }
 
-                return $conversation;
+                return [$conversation, true];
             });
 
             $this->syncConversationGuardians($conversation);
 
-            Audit::record($actor, 'safety.conversation.started', $conversation, [
-                'context_type' => $contextType, 'context_id' => $contextId, 'involves_minor' => $conversation->involves_minor,
-            ]);
+            if ($isNew) {
+                Audit::record($actor, 'safety.conversation.started', $conversation, [
+                    'context_type' => $contextType, 'context_id' => $contextId, 'involves_minor' => $conversation->involves_minor,
+                ]);
+            }
         }
 
         return $this->send($conversation, $actor, $body, $attachments);
