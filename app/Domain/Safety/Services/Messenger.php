@@ -125,6 +125,9 @@ class Messenger
 
         try {
             $message = DB::transaction(function () use ($conversation, $sender, $body, $redaction, $attachments, &$stored) {
+                // First the conversation, then the message in it: two people who both added theirs first would wait for each other.
+                Conversation::query()->whereKey($conversation->id)->lockForUpdate()->first();
+
                 $message = Message::create([
                     'conversation_id' => $conversation->id,
                     'sender_id' => $sender->id,

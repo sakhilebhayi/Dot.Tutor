@@ -70,7 +70,7 @@ class PollCostTest extends TestCase
         $this->poll($session, $lesson)->assertOk();
         $writes = 0;
         DB::listen(function (QueryExecuted $q) use (&$writes) {
-            if (preg_match('/^(update|insert into) "sessions"/', $q->sql) === 1) {
+            if (preg_match('/^(update|insert into) "sessions"/', str_replace('`', '"', $q->sql)) === 1) {
                 $writes++;
             }
         });
