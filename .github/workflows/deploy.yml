@@ -272,6 +272,7 @@ jobs:
               SKIP_DB_DUMP="${{ needs.confirm.outputs.skipdump }}" \
               REPO_URL="$REPO_URL" \
               BRANCH="$DEPLOY_BRANCH" \
+              MARIADB_COPY="$(base64 -w0 scripts/deploy/mariadb-copy.php)" \
               'bash -s' < scripts/deploy/remote-deploy.sh
 
       - name: Install the cron lines

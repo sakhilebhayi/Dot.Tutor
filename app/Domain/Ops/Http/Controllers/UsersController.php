@@ -16,6 +16,7 @@ use App\Domain\Safety\Services\Messenger;
 use App\Domain\Safety\Services\Moderation;
 use App\Models\TutorProfile;
 use App\Models\User;
+use App\Support\Like;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -43,8 +44,8 @@ class UsersController extends OpsController
 
         $users = User::query()
             ->when($filters['q'] ?? null, function (Builder $q, string $term) {
-                $like = '%'.mb_strtolower($term).'%';
-                $q->where(fn ($w) => $w->whereRaw('lower(name) like ?', [$like])->orWhereRaw('lower(email) like ?', [$like]));
+                $like = Like::contains($term);
+                $q->where(fn ($w) => $w->whereRaw("lower(name) like ? escape '!'", [$like])->orWhereRaw("lower(email) like ? escape '!'", [$like]));
             })
             ->when($filters['role'] ?? null, fn (Builder $q, string $role) => match ($role) {
                 'learner' => $q->where(fn ($w) => $w->whereIn('id', DB::table('learner_profiles')->select('user_id'))->orWhereIn('id', DB::table('tutor_sessions')->whereNotNull('student_id')->select('student_id'))),

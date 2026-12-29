@@ -30,6 +30,7 @@ class LearnerProfiles
         return DB::transaction(function () use ($user, $data): LearnerProfile {
             $level = AcademicLevel::query()->with(['stage', 'curriculum'])->findOrFail((int) $data['academic_level_id']);
 
+            User::query()->whereKey($user->id)->lockForUpdate()->first(); // the first profile has no row of its own to hold yet
             $profile = LearnerProfile::query()->lockForUpdate()->firstOrNew(['user_id' => $user->id]);
             $birthMonth = CarbonImmutable::create((int) $data['birth_year'], (int) $data['birth_month'], 1);
             $this->guardBirthMonthChange($profile, $birthMonth);

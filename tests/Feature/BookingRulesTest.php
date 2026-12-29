@@ -160,7 +160,7 @@ class BookingRulesTest extends TestCase
 
         $queries = [];
         DB::listen(function ($q) use (&$queries) {
-            $queries[] = $q->sql;
+            $queries[] = str_replace('`', '"', $q->sql);
         });
         $began = 0;
         Event::listen(TransactionBeginning::class, function () use (&$began) {

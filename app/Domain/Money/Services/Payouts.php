@@ -17,6 +17,7 @@ use App\Domain\Money\Paystack\PaystackConfig;
 use App\Domain\Security\Notifications\PayoutAccountChanged;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -260,6 +261,12 @@ class Payouts
             throw CheckoutRefused::because('transfers_off', 'Paystack Transfers are switched off. Pay from the bank file and mark the payout paid.', 409);
         }
 
+        return Cache::lock("money:payout:{$payout->id}", 120)->get(fn () => $this->transfer($payout->refresh(), $actor))
+            ?: throw CheckoutRefused::because('payout_busy', 'This payout is being sent right now. Look again in a minute.', 409);
+    }
+
+    private function transfer(Payout $payout, User $actor): Payout
+    {
         if ($payout->status !== Payout::DRAFT) {
             throw CheckoutRefused::because('payout_closed', 'Only a draft payout can be sent.', 409);
         }

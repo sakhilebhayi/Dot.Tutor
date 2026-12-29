@@ -17,6 +17,7 @@ use App\Domain\Safety\Contracts\SafeguardingGate;
 use App\Domain\Safety\Models\GuardianApproval;
 use App\Domain\Safety\Support\SafeguardingDenied;
 use App\Models\User;
+use App\Support\Fresh;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -153,7 +154,12 @@ class TutorRooms
             return ['status' => 'pending', 'member' => $member, 'message' => 'Your request is with the tutor.'];
         }
 
-        return DB::transaction(function () use ($room, $user) {
+        return Fresh::of($room, function () use ($room, $user) {
+            // Pressed twice: one person takes one place.
+            $member = RoomMember::query()->where('room_id', $room->id)->where('user_id', $user->id)->first();
+            if ($member?->isActive()) {
+                return ['status' => 'active', 'member' => $member, 'message' => 'You are already in this room.'];
+            }
             if (! $this->access->takeSeat($room)) {
                 throw CommunityRefusal::because('room_full', 'This room is full.', 409);
             }
@@ -169,15 +175,17 @@ class TutorRooms
     {
         $this->mustManage($owner, $room);
         abort_unless($member->room_id === $room->id, 404);
-        if ($member->status !== RoomMember::PENDING) {
-            throw CommunityRefusal::because('not_pending', 'There is no request to decide.', 409);
-        }
 
         if (! $accept) {
-            $member->forceFill(['status' => RoomMember::REMOVED])->save();
+            return Fresh::of($room, fn () => Fresh::of($member, function () use ($member) {
+                $this->mustBePending($member);
+                $member->forceFill(['status' => RoomMember::REMOVED])->save();
 
-            return $member;
+                return $member;
+            }));
         }
+
+        $this->mustBePending($member);
 
         // The learner must still pass the gate today (a suspension or a lapsed screening since they asked).
         $decision = $this->gate->allows($member->user, 'join_room', $room);
@@ -185,7 +193,8 @@ class TutorRooms
             throw new SafeguardingDenied($decision);
         }
 
-        return DB::transaction(function () use ($room, $member, $owner) {
+        return Fresh::of($room, fn () => Fresh::of($member, function () use ($room, $member, $owner) {
+            $this->mustBePending($member);
             if (! $this->access->takeSeat($room)) {
                 throw CommunityRefusal::because('room_full', 'This room is full.', 409);
             }
@@ -193,7 +202,14 @@ class TutorRooms
             Audit::record($owner, 'community.tutor_room.request_accepted', $room, ['user_id' => $member->user_id]);
 
             return $member;
-        });
+        }));
+    }
+
+    private function mustBePending(RoomMember $member): void
+    {
+        if ($member->status !== RoomMember::PENDING) {
+            throw CommunityRefusal::because('not_pending', 'There is no request to decide.', 409);
+        }
     }
 
     public function removeMember(User $actor, Room $room, RoomMember $member): void
@@ -201,10 +217,12 @@ class TutorRooms
         $this->mustManage($actor, $room);
         abort_unless($member->room_id === $room->id && $member->role !== RoomMember::OWNER, 404);
 
-        if ($member->holds_seat) {
-            $this->access->releaseSeat($room);
-        }
-        $member->forceFill(['status' => RoomMember::REMOVED, 'holds_seat' => false])->save();
+        Fresh::of($room, fn () => Fresh::of($member, function () use ($room, $member) {
+            if ($member->holds_seat) {
+                $this->access->releaseSeat($room);
+            }
+            $member->forceFill(['status' => RoomMember::REMOVED, 'holds_seat' => false])->save();
+        }));
         Audit::record($actor, 'community.tutor_room.member_removed', $room, ['user_id' => $member->user_id]);
     }
 
@@ -284,10 +302,18 @@ class TutorRooms
 
     private function upsert(Room $room, User $user, string $status, bool $seat = false): RoomMember
     {
-        return RoomMember::updateOrCreate(
-            ['room_id' => $room->id, 'user_id' => $user->id],
-            ['role' => RoomMember::LEARNER, 'status' => $status, 'holds_seat' => $seat, 'joined_at' => $status === RoomMember::ACTIVE ? now() : null],
-        );
+        return Fresh::of($room, function () use ($room, $user, $status, $seat) {
+            // A place that was given in the meantime (the payment came in) is not turned back into a request.
+            $member = RoomMember::query()->where('room_id', $room->id)->where('user_id', $user->id)->first();
+            if ($member?->isActive() && $status !== RoomMember::ACTIVE) {
+                return $member;
+            }
+
+            return RoomMember::updateOrCreate(
+                ['room_id' => $room->id, 'user_id' => $user->id],
+                ['role' => RoomMember::LEARNER, 'status' => $status, 'holds_seat' => $seat, 'joined_at' => $status === RoomMember::ACTIVE ? now() : null],
+            );
+        });
     }
 
     private function mustManage(User $actor, Room $room): void

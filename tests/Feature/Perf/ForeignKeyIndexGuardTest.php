@@ -17,7 +17,7 @@ class ForeignKeyIndexGuardTest extends TestCase
     public function test_every_foreign_key_has_a_leading_index(): void
     {
         $missing = [];
-        foreach (Schema::getTables() as $table) {
+        foreach (Schema::getTables(Schema::getCurrentSchemaListing()) as $table) {
             $indexes = array_map(fn (array $index) => $index['columns'], Schema::getIndexes($table['name']));
             foreach (Schema::getForeignKeys($table['name']) as $foreignKey) {
                 $columns = $foreignKey['columns'];

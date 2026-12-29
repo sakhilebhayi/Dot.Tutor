@@ -19,6 +19,7 @@ use App\Domain\Money\Paystack\PaystackConfig;
 use App\Domain\Money\Paystack\PaystackRefund;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -109,6 +110,12 @@ class Refunds
      * and the settlement sweep tries again.
      */
     public function submit(Refund $refund): Refund
+    {
+        // The person who asked and the sweep may both send it. Paystack does not know our refunds, so it would pay twice.
+        return Cache::lock("money:refund:{$refund->id}", 120)->get(fn () => $this->send($refund->refresh())) ?: $refund->refresh();
+    }
+
+    private function send(Refund $refund): Refund
     {
         if ($refund->status !== Refund::REQUESTED) {
             return $refund;

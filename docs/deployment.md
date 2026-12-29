@@ -107,6 +107,7 @@ First run: the account's line total grows by 2. Every deploy log ends this step 
 - Every run writes `~/dot-tutor-<mode>-<UTC time>.tgz` (the app folder without `vendor/`, `node_modules/`, logs and the build) and a database copy `~/dot-tutor-db-<mode>-<UTC time>.dump|.sqlite` before maintenance mode; the newest three of each are kept. To restore: stop writes (`php artisan down`), `tar xzf` it over the app folder, run `composer install --no-dev`, redeploy to rebuild the frontend, then `php artisan up`; the database restore is in `docs/R47_OPERATIONS.md` section 2.
 - **Code**: the pipeline always deploys `origin/main`. To go back, revert the change on `main` and run `confirm=deploy`. The log prints `== Current release: <sha>` before and `== Deployed: <sha>` after.
 - **Database**: migrations are not rolled back. Restore the release's database copy (above) or a daily backup (`scripts/ops/backup.sh`).
+- **MariaDB**: the copies are `~/dot-tutor-db-<mode>-<UTC time>.sql.gz` (deploy) and `db-<UTC>.sql.gz` (daily). To restore by hand: `php artisan down`, `gunzip -c <file> | mariadb <database>`, `php artisan up`. The restore drill script covers PostgreSQL and SQLite only.
 - On `adopt`, host-only commits survive on a local branch `host-before-adopt-<time>`, and host-only migration files are moved to `~/dot-tutor-quarantine-<time>`, never deleted.
 
 ## Reading the log

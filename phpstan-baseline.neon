@@ -1197,7 +1197,7 @@ parameters:
 		-
 			message: '#^Result of && is always false\.$#'
 			identifier: booleanAnd.alwaysFalse
-			count: 2
+			count: 1
 			path: app/Domain/Learning/Services/LibraryService.php
 
 		-

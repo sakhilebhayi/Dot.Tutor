@@ -8,6 +8,7 @@ use App\Domain\Safety\Models\IncidentEvent;
 use App\Domain\Safety\Models\Report;
 use App\Domain\Safety\Notifications\IncidentAlert;
 use App\Models\User;
+use App\Support\Fresh;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -58,16 +59,18 @@ class Incidents
 
     public function acknowledge(Incident $incident, User $operator): Incident
     {
-        $this->assertOpen($incident);
+        Fresh::of($incident, function () use ($incident, $operator) {
+            $this->assertOpen($incident);
 
-        $incident->forceFill([
-            'status' => $incident->status === Incident::OPEN ? Incident::ACKNOWLEDGED : $incident->status,
-            'owner_id' => $operator->id,
-            'acknowledged_at' => $incident->acknowledged_at ?? now(),
-            'respond_by' => null,
-        ])->save();
+            $incident->forceFill([
+                'status' => $incident->status === Incident::OPEN ? Incident::ACKNOWLEDGED : $incident->status,
+                'owner_id' => $operator->id,
+                'acknowledged_at' => $incident->acknowledged_at ?? now(),
+                'respond_by' => null,
+            ])->save();
 
-        $this->event($incident, $operator, 'acknowledged', null);
+            $this->event($incident, $operator, 'acknowledged', null);
+        });
         Audit::record($operator, 'safety.incident.acknowledged', $incident);
 
         return $incident;
@@ -82,17 +85,19 @@ class Incidents
     /** Record that the matter was referred outside (SAPS, DSD, the FPB hotline). Nothing is sent from here. */
     public function refer(Incident $incident, User $operator, string $body, ?string $externalReference): Incident
     {
-        $this->assertOpen($incident);
+        Fresh::of($incident, function () use ($incident, $operator, $body, $externalReference) {
+            $this->assertOpen($incident);
 
-        $incident->forceFill([
-            'status' => Incident::REFERRED,
-            'external_reference' => $externalReference,
-            'acknowledged_at' => $incident->acknowledged_at ?? now(),
-            'owner_id' => $incident->owner_id ?? $operator->id,
-            'respond_by' => null,
-        ])->save();
+            $incident->forceFill([
+                'status' => Incident::REFERRED,
+                'external_reference' => $externalReference,
+                'acknowledged_at' => $incident->acknowledged_at ?? now(),
+                'owner_id' => $incident->owner_id ?? $operator->id,
+                'respond_by' => null,
+            ])->save();
 
-        $this->event($incident, $operator, 'referred', $body);
+            $this->event($incident, $operator, 'referred', $body);
+        });
         Audit::record($operator, 'safety.incident.referred', $incident, ['external_reference' => $externalReference]);
 
         return $incident;
@@ -100,9 +105,9 @@ class Incidents
 
     public function close(Incident $incident, User $operator, string $outcome): Incident
     {
-        $this->assertOpen($incident);
+        Fresh::of($incident, function () use ($incident, $operator, $outcome) {
+            $this->assertOpen($incident);
 
-        DB::transaction(function () use ($incident, $operator, $outcome) {
             $incident->forceFill(['status' => Incident::CLOSED, 'closed_at' => now(), 'outcome' => $outcome, 'respond_by' => null])->save();
             $incident->reports()->whereIn('status', [Report::OPEN, Report::ESCALATED])->update([
                 'status' => Report::ACTIONED, 'resolved_at' => now(), 'resolution' => 'Closed with incident '.$incident->reference.'.',
@@ -123,14 +128,28 @@ class Incidents
         Incident::query()->where('status', Incident::OPEN)->whereNotNull('respond_by')->where('respond_by', '<=', now())
             ->orderBy('id')->get()
             ->each(function (Incident $incident) use (&$count) {
-                $level = min($incident->escalation_level + 1, (int) config('safety.incidents.max_level'));
+                // Somebody may have acknowledged it, or another run may have escalated it, since the list was read.
+                $level = Fresh::of($incident, function () use ($incident): ?int {
+                    if ($incident->status !== Incident::OPEN || $incident->respond_by === null || now()->lt($incident->respond_by)) {
+                        return null;
+                    }
 
-                $incident->forceFill([
-                    'escalation_level' => $level,
-                    'respond_by' => now()->addMinutes($this->minutesFor($incident->severity)),
-                ])->save();
+                    $level = min($incident->escalation_level + 1, (int) config('safety.incidents.max_level'));
 
-                $this->event($incident, null, 'escalated', 'Not acknowledged in time; escalated to level '.$level.'.');
+                    $incident->forceFill([
+                        'escalation_level' => $level,
+                        'respond_by' => now()->addMinutes($this->minutesFor($incident->severity)),
+                    ])->save();
+
+                    $this->event($incident, null, 'escalated', 'Not acknowledged in time; escalated to level '.$level.'.');
+
+                    return $level;
+                });
+
+                if ($level === null) {
+                    return;
+                }
+
                 $this->alertOperators($incident, 'escalated');
                 Audit::record(null, 'safety.incident.escalated', $incident, ['level' => $level]);
                 $count++;

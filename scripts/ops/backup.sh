@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Dot.Tutor backup: the database (PostgreSQL or SQLite) and the private uploads, verified, with retention.
+# Dot.Tutor backup: the database (PostgreSQL, MariaDB or SQLite) and the private uploads, verified, with retention.
 #
 #   scripts/ops/backup.sh [--db-only] [--dir DIR] [--keep N]
 #
 # Writes to $BACKUP_DIR (default ~/dot-tutor-backups, mode 700):
 #   db-<UTC>.dump          PostgreSQL: pg_dump custom format, checked with pg_restore --list
+#   db-<UTC>.sql.gz        MariaDB: the server's own dump, read back to the end and checked for every table
 #   db-<UTC>.sqlite        SQLite: an online backup (consistent while the site writes), checked with PRAGMA integrity_check
 #   files-<UTC>.tar.gz     storage/app/private: lesson files, course and library files, message attachments, screening
 #                          evidence, tutor photos and qualification evidence, checked with tar -t
@@ -32,7 +33,7 @@ while [ $# -gt 0 ]; do
     --db-only) DB_ONLY=1 ;;
     --dir) DEST="$2"; shift ;;
     --keep) KEEP="$2"; shift ;;
-    -h|--help) sed -n '2,24p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help) sed -n '2,25p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
   shift
@@ -77,6 +78,11 @@ case "$DBC" in
       || fail "pg_dump failed"
     pg_restore --list "$DB_FILE.partial" > /dev/null || fail "the dump was written but pg_restore cannot read it"
     ;;
+  mysql|mariadb)
+    DB_FILE="$DEST/db-$STAMP.sql.gz"
+    PARTIALS+=("$DB_FILE.partial" "$DB_FILE.partial.cnf")
+    DEPLOY_PATH="$APP" OUT="$DB_FILE.partial" $PHP "$APP/scripts/deploy/mariadb-copy.php" || fail "the MariaDB copy failed (see the line above)"
+    ;;
   sqlite)
     SRC="$(envval DB_DATABASE)"
     [ -n "$SRC" ] || SRC="database/database.sqlite"
@@ -92,7 +98,7 @@ case "$DBC" in
     [ "${CHECK%%|*}" = "ok" ] || fail "the SQLite copy fails its integrity check: ${CHECK%%|*}"
     [ "${CHECK##*|}" -gt 0 ] 2>/dev/null || fail "the SQLite copy has no migrations rows"
     ;;
-  *) fail "DB_CONNECTION is '${DBC:-unset}'; this script backs up pgsql and sqlite" ;;
+  *) fail "DB_CONNECTION is '${DBC:-unset}'; this script backs up pgsql, mariadb and sqlite" ;;
 esac
 [ -s "$DB_FILE.partial" ] || fail "the database copy is empty"
 mv "$DB_FILE.partial" "$DB_FILE"
@@ -135,6 +141,7 @@ prune() {
 }
 prune 'db-*.dump'
 prune 'db-*.sqlite'
+prune 'db-*.sql.gz'
 prune 'files-*.tar.gz'
 
 # ---- optional off-account copy (nothing is deleted over there)

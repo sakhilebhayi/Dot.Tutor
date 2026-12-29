@@ -12,6 +12,7 @@ use App\Enums\SessionStatus;
 use App\Models\SessionRating;
 use App\Models\TutorSession;
 use App\Models\User;
+use App\Support\Fresh;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -134,7 +135,7 @@ class ReviewService
             throw new MarketplaceException('conflict_of_interest', 'Operators cannot moderate reviews they wrote or received.', 403);
         }
 
-        return DB::transaction(function () use ($review, $operator, $to, $reason) {
+        return Fresh::of($review, function () use ($review, $operator, $to, $reason) {
             $from = $review->status;
             $review->forceFill([
                 'status' => $to->value,

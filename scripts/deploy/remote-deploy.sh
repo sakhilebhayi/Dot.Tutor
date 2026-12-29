@@ -42,6 +42,16 @@ elif [ "$DBC" = "pgsql" ]; then
     echo "::error::pg_dump failed (see above), so no database restore point exists. The live site is untouched. Fix the cause, or take your own dump and run again with skip_db_dump=skip."; exit 1
   fi
   echo "== Database restore point: $DBDUMP ($(du -h "$DBDUMP" | cut -f1))  [restore: pg_restore --clean --if-exists --no-owner -d <database> <file>]"
+elif [ "$DBC" = "mysql" ] || [ "$DBC" = "mariadb" ]; then
+  # MariaDB: the server's own dump, made with the script of the release being installed, read back to the end and
+  # checked for every table. The workflow ships that script beside this one (MARIADB_COPY, base64).
+  [ -n "${MARIADB_COPY:-}" ] || { echo "::error::the MariaDB copy script did not arrive with this deploy, so no database restore point can be taken. The live site is untouched."; exit 1; }
+  DBDUMP="$HOME/dot-tutor-db-$MODE-$STAMP.sql.gz"
+  if ! ( umask 077; printf '%s' "$MARIADB_COPY" | base64 -d | DEPLOY_PATH="$DEPLOY_PATH" OUT="$DBDUMP" $PHP ); then
+    rm -f "$DBDUMP"
+    echo "::error::The MariaDB copy failed (see above), so no database restore point exists. The live site is untouched. Fix the cause, or take your own dump and run again with skip_db_dump=skip."; exit 1
+  fi
+  echo "== Database restore point: $DBDUMP ($(du -h "$DBDUMP" | cut -f1)), every table read back  [restore: php artisan down, gunzip -c <file> | mariadb <database>, php artisan up]"
 elif [ "$DBC" = "sqlite" ]; then
   SQLITE_FILE="$(envval DB_DATABASE)"
   [ -n "$SQLITE_FILE" ] || SQLITE_FILE="database/database.sqlite"
@@ -56,7 +66,7 @@ elif [ "$DBC" = "sqlite" ]; then
   fi
   echo "== Database restore point: $DBDUMP ($(du -h "$DBDUMP" | cut -f1)), integrity ok  [restore: php artisan down, copy it over $SQLITE_FILE, remove $SQLITE_FILE-wal and -shm, php artisan up]"
 else
-  echo "::error::DB_CONNECTION is '${DBC:-unset}': this pipeline can copy pgsql and sqlite only. Take your own database backup and run again with skip_db_dump=skip. The live site is untouched."; exit 1
+  echo "::error::DB_CONNECTION is '${DBC:-unset}': this pipeline can copy pgsql, mariadb and sqlite only. Take your own database backup and run again with skip_db_dump=skip. The live site is untouched."; exit 1
 fi
 if [ -n "$DBDUMP" ]; then
   chmod 600 "$DBDUMP"

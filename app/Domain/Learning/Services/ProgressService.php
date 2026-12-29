@@ -186,7 +186,9 @@ class ProgressService
                     'issued_at' => now(),
                 ],
             );
-            $this->audit->record($enrolment->user, 'learning.certificate.issued', $certificate, ['course_id' => $course->id]);
+            if ($certificate->wasRecentlyCreated) {
+                $this->audit->record($enrolment->user, 'learning.certificate.issued', $certificate, ['course_id' => $course->id]);
+            }
 
             return $certificate;
         });

@@ -294,7 +294,7 @@ return new class extends Migration
             $table->unsignedBigInteger('purchasable_id');
             $table->timestamps();
 
-            $table->unique(['bundle_id', 'purchasable_type', 'purchasable_id']);
+            $table->unique(['bundle_id', 'purchasable_type', 'purchasable_id'], 'money_bundle_items_item_unique'); // MariaDB takes names of 64 characters at most
         });
 
         Schema::create('money_receipts', function (Blueprint $table) {
