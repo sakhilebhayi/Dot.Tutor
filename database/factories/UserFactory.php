@@ -28,7 +28,8 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
+            // The random part keeps addresses apart when several runs fill one database (tests/Fixtures/tutor-race.php): unique() only knows its own run.
+            'email' => bin2hex(random_bytes(4)).'.'.fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'two_factor_secret' => null,

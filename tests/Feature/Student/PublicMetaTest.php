@@ -31,10 +31,10 @@ class PublicMetaTest extends TestCase
                 $this->assertStringContainsString('property="'.$prop.'"', $html, $url.' '.$prop);
             }
             $this->assertStringContainsString('name="twitter:card" content="summary_large_image"', $html);
-            $this->assertStringContainsString(asset('images/og-card.png'), $html);
+            $this->assertStringContainsString(asset('images/share-tutor.png'), $html);
         }
         $this->assertSame(count($titles), count(array_unique($titles)), 'titles are unique: '.json_encode($titles));
-        $this->assertFileExists(public_path('images/og-card.png'));
+        $this->assertFileExists(public_path('images/share-tutor.png'));
     }
 
     public function test_sign_in_and_the_missing_page_put_the_skip_link_first(): void
